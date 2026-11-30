@@ -12,6 +12,7 @@ Find, browse, and organize Omni content — dashboards, workbooks, and folders �
 ```bash
 omni config list     # several profiles? ask the user which, then: omni config use <name>
 omni whoami whoami   # confirms auth and lists your permissions
+omni update check    # updateAvailable: true? tell the user and give them its upgrade command
 ```
 
 > If `omni` isn't installed, ask the user to install it ([CLI README](https://github.com/exploreomni/cli#readme)). On an auth error: a set `OMNI_API_TOKEN` overrides the profile, so retry once without it (`env -u OMNI_API_TOKEN omni whoami whoami`); otherwise follow `omni agent-help` (*Auth*) to have the user sign in.
@@ -90,7 +91,7 @@ omni documents list
 omni documents list --creator-id <userId>
 ```
 
-Use each record's `identifier` for API calls. `hasDashboard` / `hasApp` tell a workbook-only document from a dashboard or app; `omni documents list --schema` has the full record shape.
+Use each record's `identifier` for API calls. `hasDashboard` / `hasApp` tell a workbook-only document from a dashboard or app. Read a document with `omni documents v2-get`, not `documents get`: the v1 `get` (and `get-queries`) only work on dashboards, and on a workbook-only document they return a 404 ("Dashboard with id … does not exist" or "Document … not found") even though it exists; `omni documents list --schema` has the full record shape.
 
 ### Get Document Queries
 
@@ -160,7 +161,7 @@ omni folders remove-favorite <folderId>
 # Start download (async)
 omni dashboards download <identifier> --body '{ "format": "pdf" }'
 
-# Poll job status only after the start command returns a job ID
+# Poll with the start response's `job_id` (snake_case; reading `jobId` gives None)
 omni dashboards download-status <identifier> <jobId>
 ```
 

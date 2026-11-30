@@ -145,7 +145,7 @@ sorts[], filters{}, pivots[], calculations[],
 column_totals{}, row_totals{}, fill_fields[], userEditedSQL
 ```
 
-All but `limit` and `join_paths_from_topic_name` are schema-required — omitting any of those returns a 400 listing each missing field. Send `limit` and `join_paths_from_topic_name` anyway: an unbounded query and broken topic joins are worse than a 400. `join_paths_from_topic_name` is the **topic name** (e.g. `"orders"`), not the base view name. Do **not** include `modelId` or `model_extension_id` (see above).
+All but `limit` and `join_paths_from_topic_name` are schema-required — omitting any of those returns a 400 listing each missing field. Send `limit` and `join_paths_from_topic_name` anyway: an unbounded query and broken topic joins are worse than a 400. `join_paths_from_topic_name` is the **topic name** (e.g. `"orders"`), not the base view name. `null` is a 400; omit it instead when a tile is deliberately non-topic. Every tile also needs `type` (`"query"` for these). Do **not** include `modelId` or `model_extension_id` (see above).
 
 ## Apps (alpha, CLI ≥ 1.4.0)
 

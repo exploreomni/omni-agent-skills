@@ -18,6 +18,7 @@ npm install @omni-co/embed
 ```bash
 omni config list     # several profiles? ask the user which, then: omni config use <name>
 omni whoami whoami   # confirms auth and lists your permissions
+omni update check    # updateAvailable: true? tell the user and give them its upgrade command
 export OMNI_EMBED_SECRET="your-embed-secret"   # Admin → Embed (for URL signing; separate from CLI auth)
 ```
 
