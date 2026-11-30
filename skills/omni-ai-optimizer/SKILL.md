@@ -27,7 +27,7 @@ omni config use <profile-name>
 omni whoami whoami
 ```
 
-> Auth: a profile authenticates with an API key or OAuth. If `whoami` (or any call) returns 401, hand off — ask the user to run `! omni config login <profile>` (OAuth 2.1 browser flow; it blocks ~2 min on the browser). Don't run `config login` yourself in a headless/CI session (no browser → timeout); on a local interactive machine you *may*. See the [`omni-api-conventions`](../../rules/omni-api-conventions.mdc) rule for profile setup (`omni config init --auth oauth`) and discovering command and request-body shapes with `--schema`.
+> Auth: a profile authenticates with an API key or OAuth. If `whoami` (or any call) returns 401, ask the user to run `! omni config login <profile>` — on CLI ≥ 1.7.0 this is a device-code flow that works from a headless session when they approve the code in a browser on another device. Profile setup (`omni config init --auth oauth`), the `--format json` recipe for an agent, and discovering command and request-body shapes with `--schema`: the [`omni-api-conventions`](../../rules/omni-api-conventions.mdc) rule.
 
 Requires Modeler or Connection Admin permissions.
 

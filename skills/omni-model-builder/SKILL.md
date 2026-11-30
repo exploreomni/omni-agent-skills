@@ -27,7 +27,7 @@ omni config use <profile-name>
 omni whoami whoami
 ```
 
-> Auth: if `whoami` or any call returns 401, ask the user to run `! omni config login <profile>`. Profile setup, when you may run the login yourself, and `--schema`: the [`omni-api-conventions`](../../rules/omni-api-conventions.mdc) rule.
+> Auth: if `whoami` or any call returns 401, ask the user to run `! omni config login <profile>`. Profile setup, the device-code flow that works from a headless session, and `--schema`: the [`omni-api-conventions`](../../rules/omni-api-conventions.mdc) rule.
 
 You need Modeler or Connection Admin permissions. Add `-o json` to any command to force structured output for parsing (default `auto` is human in a TTY, JSON when piped).
 

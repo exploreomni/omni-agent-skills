@@ -6,6 +6,16 @@ Changelog tracking begins with the next release. Historical releases are not bac
 
 Since 1.11.0 both plugins share one version, held in `versions.json` and stamped into the manifests by CI. Entries below 1.11.0 use the older scheme, where the heading number belonged to whichever plugin that release was for — which is why those version numbers do not read in order.
 
+## [1.27.0] - 2026-11-30
+
+### omni-analytics
+
+_Summary: aligned the `omni config login` auth guidance with CLI 1.7.0, whose new default is the OAuth device grant._
+
+**Changed**
+- **`omni-api-conventions` rule — *Authenticating from an agent session*.** `omni config login` now runs the OAuth device authorization grant by default on CLI ≥ 1.7.0, so a headless agent can start the login and have the user approve the code in a browser on another device. The handoff step points at `omni agent-help` for the `--format json` shell recipe. `--browser` is the escape hatch for the older localhost-callback flow, which the CLI also falls back to when an instance doesn't offer device login.
+- **All skills' *Auth* notes and the `omni-admin-agent` / `omni-analyst` agents.** Dropped the "don't run `config login` in a headless/CI session (no browser → timeout)" warning, which no longer holds under the device-code default; the blurbs now point at the rule for the agent recipe.
+
 ## [1.26.5] - 2026-11-11
 
 ### omni-analytics

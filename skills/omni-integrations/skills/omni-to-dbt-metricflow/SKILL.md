@@ -20,7 +20,7 @@ omni config use <profile-name>
 omni whoami whoami
 ```
 
-> **Auth**: a profile uses an API key or OAuth. If `whoami` returns `401`, ask the user to run `! omni config login <profile>`. Do not run browser login in a headless session. See [omni-api-conventions](../../../../rules/omni-api-conventions.mdc) for profile setup and `--schema`.
+> **Auth**: a profile uses an API key or OAuth. If `whoami` returns `401`, ask the user to run `! omni config login <profile>`. On CLI ≥ 1.7.0 the login is a device-code flow that works from a headless session when the user approves the code in a browser on another device; the `--browser` fallback still needs a browser on this machine. See [omni-api-conventions](../../../../rules/omni-api-conventions.mdc) for profile setup and `--schema`.
 
 Check the dbt project environment.
 

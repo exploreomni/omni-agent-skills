@@ -17,7 +17,7 @@ curl -fsSL https://raw.githubusercontent.com/exploreomni/cli/main/install.sh | s
 
 Pre-built binaries for macOS (amd64/arm64), Linux (amd64/arm64), and Windows (amd64) are available on the [GitHub Releases page](https://github.com/exploreomni/cli/releases).
 
-> OAuth login (`omni config login`), the `whoami` command, and the `--schema` body-discovery flag require **omni CLI ≥ 1.0.7**. Don't gate on `omni --version` — custom/dev builds (e.g. `local-prs-…`) and `install.sh`-from-`main` binaries carry the features without a release version, so a semver check would reject a capable CLI. Instead probe capability: if a command errors with "unknown command", the binary is too old — ask the user to update it. (See the `whoami` preflight below.)
+> OAuth login (`omni config login`), the `whoami` command, and the `--schema` body-discovery flag require **omni CLI ≥ 1.0.7**. The device-code login that works from a headless agent requires **CLI ≥ 1.7.0** — older releases only have the localhost-callback browser flow, which blocks ~2 minutes on a browser on the machine running the CLI. Don't gate on `omni --version` — custom/dev builds (e.g. `local-prs-…`) and `install.sh`-from-`main` binaries carry the features without a release version, so a semver check would reject a capable CLI. Instead probe capability: if a command errors with "unknown command", the binary is too old — ask the user to update it. (See the `whoami` preflight below.)
 
 ## Authentication
 
@@ -46,7 +46,8 @@ omni config use <profile-name>
 If no profile exists, create one with `omni config init`:
 
 ```bash
-# Non-interactive OAuth (opens a browser to log in):
+# Non-interactive OAuth (CLI ≥ 1.7.0: prints a URL and code to approve in a
+# browser on any device; add --browser for the older localhost-callback flow):
 omni config init --name <profile> --endpoint https://<org>.omniapp.co --auth oauth
 
 # API key (the key is read from a hidden prompt, never passed as a flag):
@@ -62,17 +63,17 @@ Base URL and token are resolved in this order (highest wins):
 
 ### Authenticating from an agent session
 
-`omni config login [profile]` runs an **OAuth 2.1 authorization-code flow with PKCE**: it starts a localhost callback server, opens the user's browser to the Omni authorization page, and **blocks for up to ~2 minutes** waiting for the redirect. `omni config init --auth oauth` does the same as part of profile creation. Tokens are stored in the profile and refresh automatically.
+`omni config login [profile]` runs an **OAuth 2.1 device authorization grant** (CLI ≥ 1.7.0): the CLI prints a URL and a code, the user approves the code in a browser on any device — including their laptop or phone while the CLI sits on a headless runner — and the CLI picks up the tokens. `omni config init --auth oauth` does the same as part of profile creation. Tokens are stored in the profile and refresh automatically. The code expires after 10 minutes. Pass `--browser` for the older localhost-callback browser flow instead; the CLI also falls back to it when the Omni instance doesn't offer device login, and that fallback blocks for ~2 minutes on a browser on the machine running the CLI.
 
-A headless agent **cannot** complete this flow itself — it can't click through the browser consent, and the call blocks. Handle missing auth like this:
+The device flow works from a headless agent, since the person approves the code elsewhere. Handle missing auth like this:
 
 1. **Detect it.** `omni whoami whoami` (or any call) failing with **401** or **403 `Invalid bearer token`** means the active profile isn't authenticated (see the preflight table below).
-2. **Default — hand off to the user.** Ask them to authenticate, then continue. In a Claude Code session the `!` prefix runs the command in-session so its output lands in the conversation:
+2. **Hand off to the user with the device code.** Run the login in the background with `--format json` so the CLI writes the URL and code to stdout as one JSON line before waiting; show the user `verification_uri_complete` and `user_code`, then wait for the process. See `omni agent-help` for the exact shell recipe. In a Claude Code session the `!` prefix runs the command in-session so its output lands in the conversation:
    ```bash
    ! omni config login <profile>
    ```
-   Do **not** run `config login` autonomously by default — it blocks on a browser consent the agent can't complete, and in a headless/CI session there is no browser, so it times out after ~2 minutes.
-3. **Exception — local interactive machine.** When you're certain the session is on the user's own machine with a browser, the agent *may* run `omni config login <profile>` directly (it opens the user's browser); the user still completes the consent. Never do this in headless/CI.
+   is enough when you can show stderr to the user directly.
+3. **Watch for the browser fallback.** If stderr ends in `browser login.` (an instance without device login, or one whose settings couldn't be read), the CLI has fallen back to a localhost browser flow on *this* machine. In headless/CI there is no browser there, so the login will time out — fall back to `OMNI_API_TOKEN` instead.
 
 ### Preflight: verify CLI capability, auth, and permissions (`whoami`)
 
