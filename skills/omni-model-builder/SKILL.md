@@ -12,22 +12,11 @@ Create and modify Omni's semantic model through the YAML API — views, topics, 
 ## Prerequisites
 
 ```bash
-# Verify the Omni CLI is installed — if not, ask the user to install it
-# See: https://github.com/exploreomni/cli#readme
-command -v omni >/dev/null || echo "ERROR: Omni CLI is not installed."
+omni config list     # several profiles? ask the user which, then: omni config use <name>
+omni whoami whoami   # confirms auth and lists your permissions
 ```
 
-```bash
-# Show available profiles and select the appropriate one
-omni config list
-# If multiple profiles exist, ask the user which to use, then switch:
-omni config use <profile-name>
-
-# Confirm the active profile is authenticated and inspect your permissions:
-omni whoami whoami
-```
-
-> Auth: if `whoami` or any call returns 401, ask the user to run `! omni config login <profile>`. Profile setup, the device-code flow that works from a headless session, and `--schema`: the [`omni-api-conventions`](../../rules/omni-api-conventions.mdc) rule.
+> If `omni` isn't installed, ask the user to install it ([CLI README](https://github.com/exploreomni/cli#readme)). On an auth error: a set `OMNI_API_TOKEN` overrides the profile, so retry once without it (`env -u OMNI_API_TOKEN omni whoami whoami`); otherwise follow `omni agent-help` (*Auth*) to have the user sign in.
 
 You need Modeler or Connection Admin permissions. Add `-o json` to any command to force structured output for parsing (default `auto` is human in a TTY, JSON when piped).
 

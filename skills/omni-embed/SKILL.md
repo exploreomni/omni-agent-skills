@@ -16,24 +16,12 @@ npm install @omni-co/embed
 ```
 
 ```bash
-# Verify the Omni CLI is installed — if not, ask the user to install it
-# See: https://github.com/exploreomni/cli#readme
-command -v omni >/dev/null || echo "ERROR: Omni CLI is not installed."
+omni config list     # several profiles? ask the user which, then: omni config use <name>
+omni whoami whoami   # confirms auth and lists your permissions
+export OMNI_EMBED_SECRET="your-embed-secret"   # Admin → Embed (for URL signing; separate from CLI auth)
 ```
 
-```bash
-# Show available profiles and select the appropriate one
-omni config list
-# If multiple profiles exist, ask the user which to use, then switch:
-omni config use <profile-name>
-
-# Confirm the active profile is authenticated and inspect your permissions:
-omni whoami whoami
-
-export OMNI_EMBED_SECRET="your-embed-secret"   # Admin → Embed (for URL signing)
-```
-
-> **Auth**: a profile authenticates with an **API key** or **OAuth** (separate from the embed secret below). If `whoami` (or any call) returns **401**, ask the user to run `! omni config login <profile>` — on CLI ≥ 1.7.0 this is a device-code flow that works from a headless session when they approve the code in a browser on another device. Profile setup (`omni config init --auth oauth`), the `--format json` recipe for an agent, and discovering command and request-body shapes with `--schema`: the [**`omni-api-conventions`**](../../rules/omni-api-conventions.mdc) rule.
+> If `omni` isn't installed, ask the user to install it ([CLI README](https://github.com/exploreomni/cli#readme)). On an auth error: a set `OMNI_API_TOKEN` overrides the profile, so retry once without it (`env -u OMNI_API_TOKEN omni whoami whoami`); otherwise follow `omni agent-help` (*Auth*) to have the user sign in.
 
 The embed secret is found in **Admin → Embed** in your Omni instance. Do not assume
 `OMNI_BASE_URL` is the embed host: CLI/API URLs often use `.omniapp.co`, custom

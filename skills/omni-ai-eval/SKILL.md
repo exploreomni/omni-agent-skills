@@ -14,28 +14,12 @@ Prefer this native system over building your own harness. The judge scores each 
 ## Prerequisites
 
 ```bash
-# Verify the Omni CLI is installed — if not, ask the user to install it.
-# See: https://github.com/exploreomni/cli#readme
-command -v omni >/dev/null || echo "ERROR: Omni CLI is not installed."
-
-# Verify the CLI has the eval commands. If this errors with "unknown command",
-# the binary is stale — ask the user to update it (the ai-eval group is generated
-# from the bundled API spec).
-omni ai-eval --help >/dev/null 2>&1 || echo "ERROR: 'omni ai-eval' missing — update the Omni CLI."
+omni ai-eval --help >/dev/null || echo "CLI too old for ai-eval: ask the user to update it"
+omni config list     # several profiles? ask the user which (the wrong one silently evaluates the wrong model), then: omni config use <name>
+omni whoami whoami   # confirms auth and lists your permissions
 ```
 
-```bash
-# Show available profiles and select the right one — running against the wrong
-# instance silently evaluates the wrong model.
-omni config show
-# If multiple profiles exist, ask the user which to use:
-omni config use <profile-name>
-
-# Confirm the active profile is authenticated and inspect your permissions:
-omni whoami whoami
-```
-
-> **Auth**: a profile authenticates with an **API key** or **OAuth**. If `whoami` (or any call) returns **401**, ask the user to run `! omni config login <profile>` — on CLI ≥ 1.7.0 this is a device-code flow that works from a headless session when they approve the code in a browser on another device. Profile setup (`omni config init --auth oauth`), the `--format json` recipe for an agent, and discovering command and request-body shapes with `--schema`: the [**`omni-api-conventions`**](../../rules/omni-api-conventions.mdc) rule.
+> If `omni` isn't installed, ask the user to install it ([CLI README](https://github.com/exploreomni/cli#readme)). On an auth error: a set `OMNI_API_TOKEN` overrides the profile, so retry once without it (`env -u OMNI_API_TOKEN omni whoami whoami`); otherwise follow `omni agent-help` (*Auth*) to have the user sign in.
 
 You also need the **model ID** of a shared model to evaluate. Evals require at least **Querier** access on that model, and at least one topic optimized for AI. See the [Evals guide](https://docs.omni.co/ai/evals) for concepts and prompt-set best practices.
 

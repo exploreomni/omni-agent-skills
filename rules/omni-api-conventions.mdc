@@ -17,63 +17,20 @@ curl -fsSL https://raw.githubusercontent.com/exploreomni/cli/main/install.sh | s
 
 Pre-built binaries for macOS (amd64/arm64), Linux (amd64/arm64), and Windows (amd64) are available on the [GitHub Releases page](https://github.com/exploreomni/cli/releases).
 
-> OAuth login (`omni config login`), the `whoami` command, and the `--schema` body-discovery flag require **omni CLI ≥ 1.0.7**. The device-code login that works from a headless agent requires **CLI ≥ 1.7.0** — older releases only have the localhost-callback browser flow, which blocks ~2 minutes on a browser on the machine running the CLI. Don't gate on `omni --version` — custom/dev builds (e.g. `local-prs-…`) and `install.sh`-from-`main` binaries carry the features without a release version, so a semver check would reject a capable CLI. Instead probe capability: if a command errors with "unknown command", the binary is too old — ask the user to update it. (See the `whoami` preflight below.)
+> OAuth login (`omni config login`), the `whoami` command, and the `--schema` body-discovery flag require **omni CLI ≥ 1.0.7**. Don't gate on `omni --version` — custom/dev builds (e.g. `local-prs-…`) and `install.sh`-from-`main` binaries carry the features without a release version, so a semver check would reject a capable CLI. Instead probe capability: if a command errors with "unknown command", the binary is too old — ask the user to update it. (See the `whoami` preflight below.)
 
 ## Authentication
 
-A profile authenticates with either an **API key** or **OAuth** (browser login). The CLI resolves the token in this order (highest wins):
-
-1. `--token` flag on the command
-2. `OMNI_API_TOKEN` environment variable
-3. The active profile's stored credential — an `apiKey`, or an **OAuth** access token (auto-refreshed; re-login is only needed once the refresh token is gone)
+A profile authenticates with an **API key** or **OAuth**. Base URL and token resolve in this order (highest wins): `--base-url` / `--token` flags, then `OMNI_BASE_URL` / `OMNI_API_TOKEN`, then the active profile (`omni config list`, `omni config use <name>`). **A stale `OMNI_API_TOKEN` silently overrides a working profile:** on an auth error with it set, retry once with `env -u OMNI_API_TOKEN` before asking the user to sign in.
 
 Two API key types exist:
 
-- **Organization API Key** — created in Settings > API Keys by an org admin. Required for SCIM user management, connection management, and most admin endpoints.
-- **Personal Access Token** — created in User Profile > Manage Account > Generate Token. Scoped to the user's permissions. Sufficient for querying, model exploration, and content browsing.
+- **Organization API Key**: created in Settings > API Keys by an org admin. Required for SCIM user management, connection management, and most admin endpoints.
+- **Personal Access Token**: created in User Profile > Manage Account > Generate Token. Scoped to the user's permissions. Sufficient for querying, model exploration, and content browsing.
 
 OAuth logs in as the user, so an OAuth profile carries that user's own permissions (like a Personal Access Token).
 
-### Setup
-
-```bash
-# Show available profiles and select the appropriate one
-omni config show
-# If multiple profiles exist, ask the user which to use, then switch:
-omni config use <profile-name>
-```
-
-If no profile exists, create one with `omni config init`:
-
-```bash
-# Non-interactive OAuth (CLI ≥ 1.7.0: prints a URL and code to approve in a
-# browser on any device; add --browser for the older localhost-callback flow):
-omni config init --name <profile> --endpoint https://<org>.omniapp.co --auth oauth
-
-# API key (the key is read from a hidden prompt, never passed as a flag):
-omni config init --name <profile> --endpoint https://<org>.omniapp.co --auth api-key
-```
-
-> The API key is **never** accepted as a command-line flag — that would leak the secret into shell history and process listings. `omni config init` always reads it from a hidden prompt; there is no `--api-key` flag.
-
-Base URL and token are resolved in this order (highest wins):
-1. `--base-url` / `--token` flags on the command
-2. `OMNI_BASE_URL` / `OMNI_API_TOKEN` environment variables
-3. Active profile's `apiEndpoint` / `apiKey` (or OAuth token)
-
-### Authenticating from an agent session
-
-`omni config login [profile]` runs an **OAuth 2.1 device authorization grant** (CLI ≥ 1.7.0): the CLI prints a URL and a code, the user approves the code in a browser on any device — including their laptop or phone while the CLI sits on a headless runner — and the CLI picks up the tokens. `omni config init --auth oauth` does the same as part of profile creation. Tokens are stored in the profile and refresh automatically. The code expires after 10 minutes. Pass `--browser` for the older localhost-callback browser flow instead; the CLI also falls back to it when the Omni instance doesn't offer device login, and that fallback blocks for ~2 minutes on a browser on the machine running the CLI.
-
-The device flow works from a headless agent, since the person approves the code elsewhere. Handle missing auth like this:
-
-1. **Detect it.** `omni whoami whoami` (or any call) failing with **401** or **403 `Invalid bearer token`** means the active profile isn't authenticated (see the preflight table below).
-2. **Hand off to the user with the device code.** Run the login in the background with `--format json` so the CLI writes the URL and code to stdout as one JSON line before waiting; show the user `verification_uri_complete` and `user_code`, then wait for the process. See `omni agent-help` for the exact shell recipe. In a Claude Code session the `!` prefix runs the command in-session so its output lands in the conversation:
-   ```bash
-   ! omni config login <profile>
-   ```
-   is enough when you can show stderr to the user directly.
-3. **Watch for the browser fallback.** If stderr ends in `browser login.` (an instance without device login, or one whose settings couldn't be read), the CLI has fallen back to a localhost browser flow on *this* machine. In headless/CI there is no browser there, so the login will time out — fall back to `OMNI_API_TOKEN` instead.
+Signing in, creating a profile, and the agent recipe for the device-code login: `omni agent-help` (*Auth*) and `omni config init --help`. The user approves the login; never ask for an API key in chat, since `config init` reads it from a hidden prompt.
 
 ### Preflight: verify CLI capability, auth, and permissions (`whoami`)
 
@@ -87,7 +44,7 @@ omni whoami whoami --model-id <id1,id2>   # scope rolesByModel to specific model
 | Outcome | Meaning | Action |
 |---|---|---|
 | exit ≠ 0, stderr `unknown command "whoami"` | CLI predates 1.0.7 — no `whoami`, OAuth login, or `--schema` | Ask the user to update the CLI (see Installation above) |
-| exit ≠ 0, error `HTTP 401` or `403 "Invalid bearer token"` | The credential is missing, expired, or rejected | Hand off to OAuth login (see *Authenticating from an agent session* above) |
+| exit ≠ 0, error `HTTP 401` or `403 "Invalid bearer token"` | The credential is missing, expired, or rejected | Retry without a set `OMNI_API_TOKEN`; otherwise have the user sign in (`omni agent-help`, *Auth*) |
 | exit 0, identity JSON | Authenticated and capable | Proceed — read `orgRole` / `rolesByModel` to decide whether an action is permitted *before* attempting it |
 
 Both failure modes exit non-zero, so **branch on the message, not just the exit code**. A `403` whose message is a *permissions* error (not `Invalid bearer token`) means you're authenticated but lack access — that's not an auth-handoff case. `whoami` is **self-scoped and available to non-admins**, so this works for any profile.
