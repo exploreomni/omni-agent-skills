@@ -16,7 +16,7 @@ See [FIELD-MAPPING.md](./references/FIELD-MAPPING.md) for full before/after tran
 ```bash
 omni config list     # several profiles? ask the user which, then: omni config use <name>
 omni whoami whoami   # confirms auth and lists your permissions
-omni update check    # updateAvailable: true? tell the user and give them its upgrade command
+omni update check -o json 2>/dev/null || true   # updateAvailable: true? tell the user and share both upgrade commands
 ```
 
 > If `omni` isn't installed, ask the user to install it ([CLI README](https://github.com/exploreomni/cli#readme)). On an auth error: a set `OMNI_API_TOKEN` overrides the profile, so retry once without it (`env -u OMNI_API_TOKEN omni whoami whoami`); otherwise follow `omni agent-help` (*Auth*) to have the user sign in.

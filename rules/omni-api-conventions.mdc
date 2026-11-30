@@ -122,7 +122,7 @@ Omni returns standard HTTP status codes:
 
 | Code | Meaning | Action |
 |------|---------|--------|
-| 401 | Invalid or expired API key | Check your token / `omni config show` |
+| 401 | Missing, invalid, or expired credentials | Retry without a set `OMNI_API_TOKEN`, check profiles (`omni config list`), or sign in (`omni agent-help`, *Auth*) |
 | 403 | Insufficient permissions | Need higher role or org-level key |
 | 404 | Resource not found | Verify ID/identifier |
 | 422 | Validation error | Check request body |

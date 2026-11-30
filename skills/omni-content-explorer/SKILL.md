@@ -12,7 +12,7 @@ Find, browse, and organize Omni content — dashboards, workbooks, and folders �
 ```bash
 omni config list     # several profiles? ask the user which, then: omni config use <name>
 omni whoami whoami   # confirms auth and lists your permissions
-omni update check    # updateAvailable: true? tell the user and give them its upgrade command
+omni update check -o json 2>/dev/null || true   # updateAvailable: true? tell the user and share both upgrade commands
 ```
 
 > If `omni` isn't installed, ask the user to install it ([CLI README](https://github.com/exploreomni/cli#readme)). On an auth error: a set `OMNI_API_TOKEN` overrides the profile, so retry once without it (`env -u OMNI_API_TOKEN omni whoami whoami`); otherwise follow `omni agent-help` (*Auth*) to have the user sign in.
@@ -162,17 +162,17 @@ omni folders remove-favorite <folderId>
 omni dashboards download <identifier> --body '{ "format": "pdf" }'
 
 # Poll with the start response's `job_id` (snake_case; reading `jobId` gives None)
-omni dashboards download-status <identifier> <jobId>
+omni dashboards download-status <identifier> <job-id>
 ```
 
 `omni dashboards download --schema --field format` lists the formats.
 
-**Apps download separately** (CLI ≥ 1.5.0). `omni dashboards download` renders dashboards; a published app uses the parallel `omni apps` family. Same `download` → `download-status` → `download-file` async flow; a job is visible only to the user it runs as, so pass the same `--user-id` through all three calls when using an org-scoped API key.
+**Apps download separately** (CLI ≥ 1.5.0). `omni dashboards download` renders dashboards; a published app uses the parallel `omni apps` family. Same `download` → `download-status` → `download-file` async flow (also keyed on snake_case `job_id`); a job is visible only to the user it runs as, so pass the same `--user-id` through all three calls when using an org-scoped API key.
 
 ```bash
 omni apps download <identifier> --body '{ "format": "pdf" }'
-omni apps download-status <identifier> <jobId>
-omni apps download-file <identifier> <jobId>
+omni apps download-status <identifier> <job-id>
+omni apps download-file <identifier> <job-id>
 ```
 
 Formats are in `omni apps download --schema --field format`; full-app `csv` is a ZIP of one CSV per query. Queries on models the user cannot query are left out of the file without an error, so a file missing sheets is an access issue, not a failed job.

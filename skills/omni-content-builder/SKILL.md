@@ -54,7 +54,7 @@ For an operational or exec dashboard, also apply [references/dashboard-style.md]
 omni documents v2-get --help >/dev/null || echo "CLI too old for v2 documents: ask the user to update it"
 omni config list     # several profiles? ask the user which, then: omni config use <name>
 omni whoami whoami   # confirms auth and lists your permissions
-omni update check    # updateAvailable: true? tell the user and give them its upgrade command
+omni update check -o json 2>/dev/null || true   # updateAvailable: true? tell the user and share both upgrade commands
 ```
 
 > If `omni` isn't installed, ask the user to install it ([CLI README](https://github.com/exploreomni/cli#readme)). On an auth error: a set `OMNI_API_TOKEN` overrides the profile, so retry once without it (`env -u OMNI_API_TOKEN omni whoami whoami`); otherwise follow `omni agent-help` (*Auth*) to have the user sign in.
@@ -97,7 +97,7 @@ Edits go through the **draft flow**; the published dashboard is untouched until 
 
 Dashboard-specific fields go in the document's **workbook model**, which extends the shared model. First decide where a new field belongs, based on your access (`omni whoami whoami --model-id <sharedModelId>`): a table calculation, a branch on the shared model, or this workbook model. Never write to the schema model. A field that exists only on an unmerged branch needs a [branch-bound draft](references/branch-bound-drafts.md). Write workbook-model YAML as the whole file read with `--mode combined`, sent with `"mode": "combined"`; a body holding only your new fields marks every field you left out as ignored. The decision steps, the `yaml-create` recipe, the order for building a tile on a new field, and how to verify it: [references/workbook-model.md](references/workbook-model.md).
 
-To give a document its own small table (rows you supply, or rows an app writes), use `documents v2-create-csv-table` on a draft. To add an editable column to a tile, for example a review status people or an app fill in, use `documents v2-create-input-column` (CLI ≥ 1.7.0). Both write to the connection's upload schema and land on publish. A `published` input column lets every viewer, embed users included, write to the warehouse, so confirm with the user before choosing it: [references/documents-v2.md](references/documents-v2.md#csv-tables-and-input-columns-cli--170).
+To give a document its own small table (rows you supply, or rows an app writes), use `documents v2-create-csv-table` on a draft. To add an editable column to a tile, for example a review status people or an app fill in, use `documents v2-create-input-column` (CLI ≥ 1.7.0). Both write to the connection's upload schema and land on publish. A `published` input column lets every viewer, embed users included, write to the warehouse, so confirm with the user before creating one (including omitting `editMode` on an app draft, where it defaults to `published`): [references/documents-v2.md](references/documents-v2.md#csv-tables-and-input-columns-cli--170).
 
 ## Dashboard Filters & Controls
 
