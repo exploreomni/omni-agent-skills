@@ -9,7 +9,7 @@ omni models validate <modelId> --branch-id <branchId>
 ```
 
 Check the response:
-- The response is a bare JSON array of issue objects — `[ {is_warning, message, yaml_path, …}, … ]` — not an object with an `issues`/`validationItems` key. An empty array `[]` = clean (no issues). Parse it as a list: `issues = json.load(...)` then `[i for i in issues if not i.get("is_warning", True)]`; doing `d.get("issues")` throws `'list' object has no attribute 'get'`.
+- The response is a bare list of issues (shape: `omni models validate --schema`); `[]` = clean.
 - If any issue has `is_warning: false`, it's an error — fix before proceeding
 - Common errors: broken column references, duplicate field names, invalid SQL syntax, missing join paths
 - If `auto_fix` is present, review the suggestion before applying

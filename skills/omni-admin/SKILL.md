@@ -128,6 +128,14 @@ omni scim groups-update <groupId> --body '{
 }'
 ```
 
+## Custom Organization Roles (CLI ≥ 1.7.0)
+
+`omni custom-organization-roles` (`list`, `create`, `update <role-id>`, `delete <role-id>`) manages org-level roles that grant capabilities on top of a user's base role; today the one grant is `allowViewUsageAnalytics` (the Analytics page, AI Hub usage dashboards and the usage analytics MCP tool). `appliesTo` (`standard` or `external`) fixes which users can hold a role: only standard roles can grant usage analytics, and `appliesTo` can't change while anyone holds the role.
+
+Grant with `user-set <userId>` or `user-group-set <groupId>` (the SCIM group id). Both **replace** the principal's whole set with `customOrganizationRoleIds` (`[]` clears it) and return the new set. No command reads a principal's current grants, so before granting a role to someone who may already hold others, ask the user for the full set they should end up with. Don't send only the new id.
+
+A **403 `Feature not enabled`**, even for an org admin, means custom organization roles aren't turned on for the org. It's not a permission problem: tell the user, and don't try to work around it.
+
 ## User Attributes
 
 ```bash
@@ -328,7 +336,7 @@ status, before reporting it done.
 
 ## AI Credits
 
-The `omni ai credit-controls-*` commands read and update AI credit controls for the organization, for users, and for entity groups; the `omni ai credit-usage-*` commands read usage for the current billing period, and `credit-usage-users-read` takes membership ids. Required permissions, CLI versions, feature flags, and examples: [references/ai-credits.md](references/ai-credits.md).
+The `omni ai credit-controls-*` commands read and update AI credit controls for the organization, users, entity groups, and (CLI ≥ 1.7.0) user groups; the `omni ai credit-usage-*` commands read usage for the current or an earlier billing period, and `credit-usage-users-read` takes membership ids. Required permissions, CLI versions, feature flags, and examples: [references/ai-credits.md](references/ai-credits.md).
 
 ## Color Palettes
 

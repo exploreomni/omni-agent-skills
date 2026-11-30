@@ -10,9 +10,17 @@ Since 1.11.0 both plugins share one version, held in `versions.json` and stamped
 
 ### omni-analytics
 
-_Summary: aligned the `omni config login` auth guidance with CLI 1.7.0, whose new default is the OAuth device grant._
+_Summary: synced skills with CLI 1.7.0. Covers the OAuth device-grant login, custom organization roles, user-group AI credit limits, deleting context files, and document CSV tables and input columns. Also dropped workarounds for API spec drift that has since been fixed._
+
+**Added**
+- **`omni-admin` — *Custom Organization Roles*.** The new `omni custom-organization-roles` group (CLI ≥ 1.7.0): the `allowViewUsageAnalytics` grant, `appliesTo` rules, the fact that `user-set` / `user-group-set` replace the whole set and no command reads it back, and that `403 Feature not enabled` means the org doesn't have the feature.
+- **`omni-admin` — *AI Credits*.** The user-group credit limit and usage commands (`credit-controls-user-groups-list` / `-update`, `credit-usage-user-groups-read`; CLI ≥ 1.7.0). Covers how group caps combine with per-user and default limits, and why usage reflects current membership. Usage reads also take `period: "YYYY-MM"` for earlier months; the reference previously said current month only.
+- **`omni-content-builder` — *CSV tables and input columns*.** `documents v2-create-csv-table` and `v2-create-input-column` (CLI ≥ 1.7.0), live-tested: key rules, the refusals, which tile types are accepted, and that `editMode: "published"` lets every viewer write to the warehouse.
 
 **Changed**
+- **`omni-api-conventions` rule — *Discovering request body shapes*.** Removed the warning that `--schema` enum values can be wrong on a current release. The API's published schemas now match what the endpoints enforce; a one-line fallback (use the values a 400 names) stays.
+- **`omni-ai-optimizer` — *Context Files*.** `omni context-files delete` (CLI ≥ 1.7.0) replaces the claim that context files can't be deleted.
+- **`omni-query` and `omni-model-builder`.** The `cache` values and the `models validate` response shape now point at `--schema`, which publishes them correctly, instead of restating them.
 - **`omni-api-conventions` rule — *Authenticating from an agent session*.** `omni config login` now runs the OAuth device authorization grant by default on CLI ≥ 1.7.0, so a headless agent can start the login and have the user approve the code in a browser on another device. The handoff step points at `omni agent-help` for the `--format json` shell recipe. `--browser` is the escape hatch for the older localhost-callback flow, which the CLI also falls back to when an instance doesn't offer device login.
 - **All skills' *Auth* notes and the `omni-admin-agent` / `omni-analyst` agents.** Dropped the "don't run `config login` in a headless/CI session (no browser → timeout)" warning, which no longer holds under the device-code default; the blurbs now point at the rule for the agent recipe.
 

@@ -156,7 +156,7 @@ omni documents get-queries <dashboardId>
 # Run as a specific user
 omni query run --body '{ "query": { ... }, "userId": "user-uuid-here" }'
 
-# Cache policy (valid values: Standard, SkipRequery, SkipCache, SkipCacheAndRebuildExtracts)
+# Cache policy (values: omni query run --schema --field cache)
 omni query run --body '{ "query": { ... }, "cache": "SkipCache" }'
 ```
 
