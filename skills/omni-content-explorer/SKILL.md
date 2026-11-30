@@ -91,7 +91,7 @@ omni documents list
 omni documents list --creator-id <userId>
 ```
 
-Use each record's `identifier` for API calls. `hasDashboard` / `hasApp` tell a workbook-only document from a dashboard or app. Read a document with `omni documents v2-get`, not `documents get`: the v1 `get` (and `get-queries`) only work on dashboards, and on a workbook-only document they return a 404 ("Dashboard with id … does not exist" or "Document … not found") even though it exists; `omni documents list --schema` has the full record shape.
+Use each record's `identifier` for API calls. `hasDashboard` / `hasApp` tell a workbook-only document from a dashboard or app. Read a document with `omni documents v2-get`, not `documents get`: the v1 `get` only works on dashboards, and on a workbook-only document it returns a 404 ("Dashboard with id … does not exist") even though the document exists. `get-queries` works on any saved document; `omni documents list --schema` has the full record shape.
 
 ### Get Document Queries
 
