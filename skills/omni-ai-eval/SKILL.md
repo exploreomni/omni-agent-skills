@@ -14,28 +14,13 @@ Prefer this native system over building your own harness. The judge scores each 
 ## Prerequisites
 
 ```bash
-# Verify the Omni CLI is installed — if not, ask the user to install it.
-# See: https://github.com/exploreomni/cli#readme
-command -v omni >/dev/null || echo "ERROR: Omni CLI is not installed."
-
-# Verify the CLI has the eval commands. If this errors with "unknown command",
-# the binary is stale — ask the user to update it (the ai-eval group is generated
-# from the bundled API spec).
-omni ai-eval --help >/dev/null 2>&1 || echo "ERROR: 'omni ai-eval' missing — update the Omni CLI."
+omni ai-eval --help >/dev/null || echo "CLI too old for ai-eval: ask the user to update it"
+omni config list     # several profiles? ask the user which (the wrong one silently evaluates the wrong model), then: omni config use <name>
+omni whoami whoami   # confirms auth and lists your permissions
+omni update check -o json 2>/dev/null || true   # updateAvailable: true? tell the user and share both upgrade commands
 ```
 
-```bash
-# Show available profiles and select the right one — running against the wrong
-# instance silently evaluates the wrong model.
-omni config show
-# If multiple profiles exist, ask the user which to use:
-omni config use <profile-name>
-
-# Confirm the active profile is authenticated and inspect your permissions:
-omni whoami whoami
-```
-
-> **Auth**: a profile authenticates with an **API key** or **OAuth**. If `whoami` (or any call) returns **401**, hand off — ask the user to run `! omni config login <profile>` (OAuth 2.1 browser flow; it blocks ~2 min on the browser). Don't run `config login` yourself in a headless/CI session (no browser → timeout); on a local interactive machine you *may*. See the [**`omni-api-conventions`**](../../rules/omni-api-conventions.mdc) rule for profile setup (`omni config init --auth oauth`) and discovering command and request-body shapes with `--schema`.
+> If `omni` isn't installed, ask the user to install it ([CLI README](https://github.com/exploreomni/cli#readme)). On an auth error: a set `OMNI_API_TOKEN` overrides the profile, so retry once without it (`env -u OMNI_API_TOKEN omni whoami whoami`); otherwise follow `omni agent-help` (*Auth*) to have the user sign in.
 
 You also need the **model ID** of a shared model to evaluate. Evals require at least **Querier** access on that model, and at least one topic optimized for AI. See the [Evals guide](https://docs.omni.co/ai/evals) for concepts and prompt-set best practices.
 

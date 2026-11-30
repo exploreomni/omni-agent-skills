@@ -33,7 +33,7 @@ For an operational or exec dashboard, also apply [references/dashboard-style.md]
 - **New tiles are auto-placed when a create or patch carries no `containers`** — each dashboard-eligible tile goes on the first page. Send `containers` only to set the layout yourself, and then reference every tile that should be visible. See [references/containers.md](references/containers.md).
 - **Tile `"1"` on create is merged into a server seed tile**, which keeps `automaticVis: true` even when you send `false` (tiles `"2"` onward keep `false`). If it matters, patch tile `"1"` again on a draft.
 - **A control is shown only where a container places it.** To hide a control, leave it out of every container; it keeps applying its value. See [references/controls.md](references/controls.md#hiding-a-control).
-- **Tile queries carry no `modelId`.** Don't send `modelId` or `model_extension_id` in a tile query; the server anchors tiles to the document's workbook model and ignores any value you send. The other required query fields are listed in [references/documents-v2.md](references/documents-v2.md); leaving one out returns a 400 that names it.
+- **Tile queries carry no `modelId`.** Don't send `modelId` or `model_extension_id` in a tile query; the server anchors tiles to the document's workbook model and ignores any value you send. Every tile needs `type` (usually `"query"`), and every tile query needs `sorts`, `filters`, `pivots`, `calculations`, `column_totals`, `row_totals`, `fill_fields` and `userEditedSQL`, even when empty (`[]`, `{}`, `""`). Set `join_paths_from_topic_name` to the topic name; never send it as `null` (400), and leave it out only for a deliberate non-topic tile. Details: [references/documents-v2.md](references/documents-v2.md#required-query-collection-fields).
 - **HARD RULE — no non-topic tile from handed-over SQL without an explicit user decision.** Map each query to a topic first (see `omni-query`). If none fits, **stop and ask** whether to extend a topic or create one (on a branch via `omni-model-builder`, merged only with confirmation). Build a non-topic / `userEditedSQL` tile only after the user **explicitly chooses** that path (declined modeling, a genuine one-off, or `userEditedSQL` is required); Access Boost is never the default for handed-over SQL. See [Build queries on a topic](#build-queries-on-a-topic).
 - **Non-topic tiles are invisible to Viewers and Restricted Queriers.** A tile with a populated `userEditedSQL`, or a bare base-view query with no `join_paths_from_topic_name`, is non-topic. Before finalizing one, **ask whether the dashboard's audience includes those roles**. If it does, **advise** Access Boost (it makes the tiles viewable on the dashboard only, for chosen users, groups, or the org; it needs the org capability and Manager on the document) as a separate, explicitly confirmed step with the **narrowest scope** that works. Never enable it without that go-ahead. See the *Raw-SQL tiles* recipe in [references/queryPresentations.md](references/queryPresentations.md) and **`omni-admin`** → *Document Permissions*.
 - **`--body` can't be combined with shorthand flags; the workbook model ID changes with every draft and publish; boolean filters can drop when `pivots` is present.** [references/documents-v2.md](references/documents-v2.md#behaviors-to-design-around).
@@ -43,6 +43,7 @@ For an operational or exec dashboard, also apply [references/dashboard-style.md]
 - **Every new X/Y tile is layer-compiled: put `behaviors.useLayerCompiler: true` in its config.** The API adds nothing, so a cartesian config sent without the flag renders through the classic compiler, which exists for tiles saved before Layers; when you edit such a tile, upgrade it in the same patch unless the owner asks to keep it. Follow [references/layers.md](references/layers.md): encodings per layer, same-axis same-mark measures folded into one Measure values layer (separate layers never stack), no hex string in `series[].color` (the tile silently reverts to classic). The recipes in [references/visConfig.md](references/visConfig.md) are the classic shape.
 - **Every query must include at least one measure** — a query with only dimensions produces empty/nonsense tiles (e.g., just months with no data).
 - **Use `identifier` not `id`** — get a document's `identifier` from the `v2-create`/patch responses or `omni documents list` records.
+- **Read documents with `v2-get`, never the v1 `documents get`**: v1 only reads dashboards and 404s "Dashboard with id … does not exist" on a workbook-only document that exists.
 - **Do not use `omni unstable documents-import` to update an existing dashboard** — import creates a new document and may drop newly-added tiles. Use the draft flow on the existing document.
 - **Do not persist invalid query-level filters** — if `omni query run` returns a server-side parsing error for a tile query filter, validate the unfiltered base query once. Do not save that broken filter into the tile. If a dashboard-level control can satisfy the request, use that path and verify by readback; otherwise leave the dashboard unchanged and report the blocker.
 - **Bound failed updates** — if a patch returns a validation error, stop after one corrected retry at most. Do not try repeated filter syntaxes or endpoint loops. Because edits happen on a draft, recovery is clean: **discard the draft** (`omni documents discard-draft <identifier>`) and report what was preserved — the published document was never touched. Full recovery steps: [references/updating-dashboards.md](references/updating-dashboards.md#recovery-rules).
@@ -50,25 +51,13 @@ For an operational or exec dashboard, also apply [references/dashboard-style.md]
 ## Prerequisites
 
 ```bash
-# Verify the Omni CLI is installed — if not, ask the user to install it
-# See: https://github.com/exploreomni/cli#readme
-command -v omni >/dev/null || echo "ERROR: Omni CLI is not installed."
-
-# Verify the CLI has the v2 documents commands — if not, ask the user to upgrade it
-omni documents v2-get --help >/dev/null 2>&1 || echo "ERROR: CLI is too old for the v2 documents API — upgrade it."
+omni documents v2-get --help >/dev/null || echo "CLI too old for v2 documents: ask the user to update it"
+omni config list     # several profiles? ask the user which, then: omni config use <name>
+omni whoami whoami   # confirms auth and lists your permissions
+omni update check -o json 2>/dev/null || true   # updateAvailable: true? tell the user and share both upgrade commands
 ```
 
-```bash
-# Show available profiles and select the appropriate one
-omni config list
-# If multiple profiles exist, ask the user which to use, then switch:
-omni config use <profile-name>
-
-# Confirm the active profile is authenticated and inspect your permissions:
-omni whoami whoami
-```
-
-> **Auth**: if `whoami` or any call returns **401**, ask the user to run `! omni config login <profile>`. Profile setup, when you may run the login yourself, and `--schema`: the [**`omni-api-conventions`**](../../rules/omni-api-conventions.mdc) rule.
+> If `omni` isn't installed, ask the user to install it ([CLI README](https://github.com/exploreomni/cli#readme)). On an auth error: a set `OMNI_API_TOKEN` overrides the profile, so retry once without it (`env -u OMNI_API_TOKEN omni whoami whoami`); otherwise follow `omni agent-help` (*Auth*) to have the user sign in.
 
 ## Commands
 
@@ -107,6 +96,8 @@ Edits go through the **draft flow**; the published dashboard is untouched until 
 ## Updating a Dashboard's Model
 
 Dashboard-specific fields go in the document's **workbook model**, which extends the shared model. First decide where a new field belongs, based on your access (`omni whoami whoami --model-id <sharedModelId>`): a table calculation, a branch on the shared model, or this workbook model. Never write to the schema model. A field that exists only on an unmerged branch needs a [branch-bound draft](references/branch-bound-drafts.md). Write workbook-model YAML as the whole file read with `--mode combined`, sent with `"mode": "combined"`; a body holding only your new fields marks every field you left out as ignored. The decision steps, the `yaml-create` recipe, the order for building a tile on a new field, and how to verify it: [references/workbook-model.md](references/workbook-model.md).
+
+To give a document its own small table (rows you supply, or rows an app writes), use `documents v2-create-csv-table` on a draft. To add an editable column to a tile, for example a review status people or an app fill in, use `documents v2-create-input-column` (CLI ≥ 1.7.0). Both write to the connection's upload schema and land on publish. A `published` input column lets every viewer, embed users included, write to the warehouse, so confirm with the user before creating one (including omitting `editMode` on an app draft, where it defaults to `published`): [references/documents-v2.md](references/documents-v2.md#csv-tables-and-input-columns-cli--170).
 
 ## Dashboard Filters & Controls
 

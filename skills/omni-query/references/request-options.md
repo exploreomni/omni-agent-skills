@@ -5,7 +5,7 @@ These keys sit at the **top level** of the body, beside `query`, not inside it. 
 | Option | Description |
 |--------|-------------|
 | `resultType` | Output format: `csv`, `xlsx`, or `json`. **Top-level only** — inside `query` it's silently ignored and you get Arrow. Omit for the default base64 Arrow response. |
-| `cache` | Cache policy: `Standard` (default), `SkipRequery`, `SkipCache`, `SkipCacheAndRebuildExtracts` (also rebuilds the extracts the query reads from). |
+| `cache` | Cache policy, **top-level only**; values and what each does: `omni query run --schema --field cache`. |
 | `userId` | Run as another user (org-scoped API keys); also the `--user-id` flag. |
 | `branchId` | Run against a model **branch** (validate draft model changes on live data). Must be a branch of the same shared model. |
 | `planOnly` | Return the execution plan **without running** the query (validate/debug at no warehouse cost). Cannot combine with `resultType`. |

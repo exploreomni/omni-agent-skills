@@ -12,22 +12,12 @@ Optimize your Omni semantic model so Blobby (the Omni Agent) returns accurate, c
 ## Prerequisites
 
 ```bash
-# Verify the Omni CLI is installed — if not, ask the user to install it
-# See: https://github.com/exploreomni/cli#readme
-command -v omni >/dev/null || echo "ERROR: Omni CLI is not installed."
+omni config list     # several profiles? ask the user which, then: omni config use <name>
+omni whoami whoami   # confirms auth and lists your permissions
+omni update check -o json 2>/dev/null || true   # updateAvailable: true? tell the user and share both upgrade commands
 ```
 
-```bash
-# Show available profiles and select the appropriate one
-omni config list
-# If multiple profiles exist, ask the user which to use, then switch:
-omni config use <profile-name>
-
-# Confirm the active profile is authenticated and inspect your permissions:
-omni whoami whoami
-```
-
-> Auth: a profile authenticates with an API key or OAuth. If `whoami` (or any call) returns 401, hand off — ask the user to run `! omni config login <profile>` (OAuth 2.1 browser flow; it blocks ~2 min on the browser). Don't run `config login` yourself in a headless/CI session (no browser → timeout); on a local interactive machine you *may*. See the [`omni-api-conventions`](../../rules/omni-api-conventions.mdc) rule for profile setup (`omni config init --auth oauth`) and discovering command and request-body shapes with `--schema`.
+> If `omni` isn't installed, ask the user to install it ([CLI README](https://github.com/exploreomni/cli#readme)). On an auth error: a set `OMNI_API_TOKEN` overrides the profile, so retry once without it (`env -u OMNI_API_TOKEN omni whoami whoami`); otherwise follow `omni agent-help` (*Auth*) to have the user sign in.
 
 Requires Modeler or Connection Admin permissions.
 
@@ -158,11 +148,11 @@ Model-level [`sample_queries`](https://docs.omni.co/modeling/models/sample-queri
 
 ## Context Files (experimental, CLI ≥ 1.6.0)
 
-Context files are markdown the AI reads as standing guidance, separate from the model. `omni context-files list|read|create|update` manages them; consult `--schema` for bodies, and the commands' `--help` warns the resource is still gaining fields and may change without a version bump. Scope `organization` is files at the Hub root the caller can view through ordinary permits (not all-access), the organization context the AI reads for that caller, so a member without a permit doesn't get it; scope `personal` is files at the caller's own space that only the caller's AI reads. Caps the schema enforces: 20,000 characters per file, blank or whitespace-only bodies are refused, and a duplicate name in a scope is a 409 whose message gives the existing file's `id`. Creating an organization file requires org admin.
+Context files are markdown the AI reads as standing guidance, separate from the model. `omni context-files list|read|create|update|delete` manages them (`delete` needs CLI ≥ 1.7.0); consult `--schema` for bodies, and the commands' `--help` warns the resource is still gaining fields and may change without a version bump. Scope `organization` is files at the Hub root the caller can view through ordinary permits (not all-access), the organization context the AI reads for that caller, so a member without a permit doesn't get it; scope `personal` is files at the caller's own space that only the caller's AI reads. Caps the schema enforces: 20,000 characters per file, blank or whitespace-only bodies are refused, and a duplicate name in a scope is a 409 whose message gives the existing file's `id`. Creating an organization file requires org admin.
 
 Reach for a context file when the guidance belongs outside a model — it crosses topics or models, applies to one user only, or isn't about one field or topic. Keep field- and topic-scoped mappings in `ai_context` on the model, where they travel with the topic and shape topic selection.
 
-`update` replaces the whole body, so always `read` the file first and send it back with your edit. Neither the CLI nor the API can delete a context file, so don't create throwaway or test files. A file's `type` (read-only) says whether the AI gets it with every message (`always_context`) or sees only its name and opens it when needed (`on_demand_context`).
+`update` replaces the whole body, so always `read` the file first and send it back with your edit. `delete <id>` removes a file for good: the creator can delete a personal file, and only an org admin can delete an organization file. It returns the file's metadata, not its body, so `read` it first if the content might be wanted back, and confirm with the user before deleting a file you didn't create. A file's `type` (read-only) says whether the AI gets it with every message (`always_context`) or sees only its name and opens it when needed (`on_demand_context`).
 
 ## Advanced ai_context Templating
 

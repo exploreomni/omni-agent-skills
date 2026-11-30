@@ -10,6 +10,7 @@ The `omni documents v2-*` commands are the **only** surface for creating, readin
 - [Settings](#settings)
 - [Tile (queryPresentation) shape](#tile-querypresentation-shape)
 - [Apps (alpha, CLI ≥ 1.4.0)](#apps-alpha-cli--140)
+- [CSV tables and input columns (CLI ≥ 1.7.0)](#csv-tables-and-input-columns-cli--170)
 - [Behaviors to design around](#behaviors-to-design-around)
 - [Running queries to verify tiles](#running-queries-to-verify-tiles)
 - [Branch-bound drafts](#branch-bound-drafts)
@@ -29,6 +30,8 @@ The `omni documents v2-*` commands are the **only** surface for creating, readin
 | `v2-bind-query-model <identifier> <draftIdentifier> <queryKey>` | Bind a tile to a query model on a draft (CLI ≥ 1.1.2) |
 | `v2-unbind-query-model <identifier> <draftIdentifier> <queryKey>` | Unbind a tile from its query model, keeping its query (CLI ≥ 1.1.2) |
 | `v2-update-identifier <identifier>` | Rename a published document's identifier (slug); body `{"identifier": "new-slug"}` |
+| `v2-create-csv-table <identifier> <draftIdentifier>` | Add a CSV table built from rows in the body, as a view, topic and tab on the draft (CLI ≥ 1.7.0); see [CSV tables and input columns](#csv-tables-and-input-columns-cli--170) |
+| `v2-create-input-column <identifier> <draftIdentifier> <queryKey>` | Add an editable input column to a field-based query tile on the draft (CLI ≥ 1.7.0) |
 
 - Draft commands take the **document identifier first, then the draft identifier**: `<identifier> <draftIdentifier>`.
 - There is **no one-shot patch** — every edit is patch-draft → verify → publish-draft.
@@ -47,6 +50,7 @@ The `omni documents v2-*` commands are the **only** surface for creating, readin
 | Get the workbook model ID | `workbookModelId` on `documents v2-get` (published) or `v2-get-draft` (that draft's); also on `documents list-drafts` |
 | Rename a document's identifier (slug) | `documents v2-update-identifier <identifier>` |
 | Bind a tile to a query model, or unbind it | `documents v2-bind-query-model` / `v2-unbind-query-model` on a draft (CLI ≥ 1.1.2); see [references/documents-v2.md](documents-v2.md) |
+| Add a CSV table or an editable input column | `documents v2-create-csv-table` / `v2-create-input-column` on a draft (CLI ≥ 1.7.0) |
 | Publish a draft | `documents v2-publish-draft` |
 | Read or edit an **app** (HTML instead of a dashboard) | `documents get-app` / `put-app` / `patch-app` / `remove-app` (+ the draft and auto-draft forms) — alpha, CLI ≥ 1.4.0; see [references/documents-v2.md](documents-v2.md) |
 
@@ -141,7 +145,7 @@ sorts[], filters{}, pivots[], calculations[],
 column_totals{}, row_totals{}, fill_fields[], userEditedSQL
 ```
 
-All but `limit` and `join_paths_from_topic_name` are schema-required — omitting any of those returns a 400 listing each missing field. Send `limit` and `join_paths_from_topic_name` anyway: an unbounded query and broken topic joins are worse than a 400. `join_paths_from_topic_name` is the **topic name** (e.g. `"orders"`), not the base view name. Do **not** include `modelId` or `model_extension_id` (see above).
+All but `limit` and `join_paths_from_topic_name` are schema-required — omitting any of those returns a 400 listing each missing field. Send `limit` and `join_paths_from_topic_name` anyway: an unbounded query and broken topic joins are worse than a 400. `join_paths_from_topic_name` is the **topic name** (e.g. `"orders"`), not the base view name. `null` is a 400; omit it instead when a tile is deliberately non-topic. Every tile also needs `type` (`"query"` for these). Do **not** include `modelId` or `model_extension_id` (see above).
 
 ## Apps (alpha, CLI ≥ 1.4.0)
 
@@ -166,6 +170,14 @@ An **app** is HTML content in place of a dashboard. A document carries at most o
 - A dashboard document can't become an app in place — drop the dashboard first (`v2-remove-dashboard <identifier> <draftIdentifier>`), since a draft carrying a dashboard can never carry an app. Also avoid naming a draft `app`: the route ranks that literal above `{draftIdentifier}`, making the draft unaddressable on these commands.
 - The command names lost their `v2-` prefix in CLI 1.4.0 (the paths and payloads did not change). On 1.2.2–1.3.1 the same eight commands are spelled `documents v2-get-app`, `v2-put-app`, and so on.
 - Alpha — the app sub-resource may change shape without a deprecation cycle. Run `--help` / `--schema` on the command before your first write.
+
+## CSV tables and input columns (CLI ≥ 1.7.0)
+
+Both write to the connection's **upload schema** and add to the document's own workbook model, not the shared model, so they need edit access to the document, upload and modeling rights on its model, and a connection with an upload schema. Both are draft writes: nothing reaches the published document or its app until `v2-publish-draft`. Bodies: `--schema`.
+
+- **`v2-create-csv-table`** takes `columns` (name + type), up to 1000 `rows` as objects keyed by column name, and an optional `keyColumns`. The response's `queryKey` is the new `csv` tab, and `viewName`/`topicName` are what you query. The `name` must not already be a view in the document's model (409). Give `keyColumns` when an app will write rows with `omni.csv(name).upsert(rows)`; leave it out for a log. A key can't use a `number` (decimal) column, and duplicate key values in `rows` are a 400. For a CSV file, convert it to rows first, since there's no file-upload form yet.
+- **`v2-create-input-column`** adds an empty, editable column to tile `<queryKey>`, stored in the view `input_<columnName>` and shown on the tile as the response's `fieldName`. The tile must be a field-based query with fields selected; `sql`, `csv`, blank, linked and foreign tabs are refused. `columnName` is normalised (`"Review Status"` → `review_status`). Values are keyed on `keyColumnFieldNames`, which must be fields the tile already selects. You can only omit it when the tile selects the whole primary key of its views; otherwise it's a 400 that tells you to pick an id field. If no field clearly identifies a row, ask the user which one does.
+- **`editMode`** defaults to `draft` (editable while building, read-only once published) except on an app's draft, where it defaults to `published`. `published` lets **anyone who can view the published document, embed users included, write values into the warehouse**, and it's required for an app's `omni.query(name).inputColumn(col).upsert(rows)`. Confirm with the user before creating a `published` column (including omitting `editMode` on an app draft). `auditMetadata: true` also writes editors' email addresses into the warehouse, so leave it off unless asked.
 
 ## Behaviors to design around
 

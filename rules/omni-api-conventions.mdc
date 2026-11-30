@@ -21,58 +21,16 @@ Pre-built binaries for macOS (amd64/arm64), Linux (amd64/arm64), and Windows (am
 
 ## Authentication
 
-A profile authenticates with either an **API key** or **OAuth** (browser login). The CLI resolves the token in this order (highest wins):
-
-1. `--token` flag on the command
-2. `OMNI_API_TOKEN` environment variable
-3. The active profile's stored credential — an `apiKey`, or an **OAuth** access token (auto-refreshed; re-login is only needed once the refresh token is gone)
+A profile authenticates with an **API key** or **OAuth**. Base URL and token resolve in this order (highest wins): `--base-url` / `--token` flags, then `OMNI_BASE_URL` / `OMNI_API_TOKEN`, then the active profile (`omni config list`, `omni config use <name>`). **A stale `OMNI_API_TOKEN` silently overrides a working profile:** on an auth error with it set, retry once with `env -u OMNI_API_TOKEN` before asking the user to sign in.
 
 Two API key types exist:
 
-- **Organization API Key** — created in Settings > API Keys by an org admin. Required for SCIM user management, connection management, and most admin endpoints.
-- **Personal Access Token** — created in User Profile > Manage Account > Generate Token. Scoped to the user's permissions. Sufficient for querying, model exploration, and content browsing.
+- **Organization API Key**: created in Settings > API Keys by an org admin. Required for SCIM user management, connection management, and most admin endpoints.
+- **Personal Access Token**: created in User Profile > Manage Account > Generate Token. Scoped to the user's permissions. Sufficient for querying, model exploration, and content browsing.
 
 OAuth logs in as the user, so an OAuth profile carries that user's own permissions (like a Personal Access Token).
 
-### Setup
-
-```bash
-# Show available profiles and select the appropriate one
-omni config show
-# If multiple profiles exist, ask the user which to use, then switch:
-omni config use <profile-name>
-```
-
-If no profile exists, create one with `omni config init`:
-
-```bash
-# Non-interactive OAuth (opens a browser to log in):
-omni config init --name <profile> --endpoint https://<org>.omniapp.co --auth oauth
-
-# API key (the key is read from a hidden prompt, never passed as a flag):
-omni config init --name <profile> --endpoint https://<org>.omniapp.co --auth api-key
-```
-
-> The API key is **never** accepted as a command-line flag — that would leak the secret into shell history and process listings. `omni config init` always reads it from a hidden prompt; there is no `--api-key` flag.
-
-Base URL and token are resolved in this order (highest wins):
-1. `--base-url` / `--token` flags on the command
-2. `OMNI_BASE_URL` / `OMNI_API_TOKEN` environment variables
-3. Active profile's `apiEndpoint` / `apiKey` (or OAuth token)
-
-### Authenticating from an agent session
-
-`omni config login [profile]` runs an **OAuth 2.1 authorization-code flow with PKCE**: it starts a localhost callback server, opens the user's browser to the Omni authorization page, and **blocks for up to ~2 minutes** waiting for the redirect. `omni config init --auth oauth` does the same as part of profile creation. Tokens are stored in the profile and refresh automatically.
-
-A headless agent **cannot** complete this flow itself — it can't click through the browser consent, and the call blocks. Handle missing auth like this:
-
-1. **Detect it.** `omni whoami whoami` (or any call) failing with **401** or **403 `Invalid bearer token`** means the active profile isn't authenticated (see the preflight table below).
-2. **Default — hand off to the user.** Ask them to authenticate, then continue. In a Claude Code session the `!` prefix runs the command in-session so its output lands in the conversation:
-   ```bash
-   ! omni config login <profile>
-   ```
-   Do **not** run `config login` autonomously by default — it blocks on a browser consent the agent can't complete, and in a headless/CI session there is no browser, so it times out after ~2 minutes.
-3. **Exception — local interactive machine.** When you're certain the session is on the user's own machine with a browser, the agent *may* run `omni config login <profile>` directly (it opens the user's browser); the user still completes the consent. Never do this in headless/CI.
+Signing in, creating a profile, and the agent recipe for the device-code login: `omni agent-help` (*Auth*) and `omni config init --help`. The user approves the login; never ask for an API key in chat, since `config init` reads it from a hidden prompt.
 
 ### Preflight: verify CLI capability, auth, and permissions (`whoami`)
 
@@ -86,7 +44,7 @@ omni whoami whoami --model-id <id1,id2>   # scope rolesByModel to specific model
 | Outcome | Meaning | Action |
 |---|---|---|
 | exit ≠ 0, stderr `unknown command "whoami"` | CLI predates 1.0.7 — no `whoami`, OAuth login, or `--schema` | Ask the user to update the CLI (see Installation above) |
-| exit ≠ 0, error `HTTP 401` or `403 "Invalid bearer token"` | The credential is missing, expired, or rejected | Hand off to OAuth login (see *Authenticating from an agent session* above) |
+| exit ≠ 0, error `HTTP 401` or `403 "Invalid bearer token"` | The credential is missing, expired, or rejected | Retry without a set `OMNI_API_TOKEN`; otherwise have the user sign in (`omni agent-help`, *Auth*) |
 | exit 0, identity JSON | Authenticated and capable | Proceed — read `orgRole` / `rolesByModel` to decide whether an action is permitted *before* attempting it |
 
 Both failure modes exit non-zero, so **branch on the message, not just the exit code**. A `403` whose message is a *permissions* error (not `Invalid bearer token`) means you're authenticated but lack access — that's not an auth-handoff case. `whoami` is **self-scoped and available to non-admins**, so this works for any profile.
@@ -128,9 +86,7 @@ omni <group> <operation> --help    # Show flags and positional args
 
 **Every command accepts `--schema`** — not just the ones that take a body. It prints the command's args, query-param flags, request-body schema (field types, descriptions, enums, formats, required fields) with a filled-in example, **and the response shape**, then exits — no API call, no token required. Use it instead of guessing the JSON for `--body`, and to learn a read command's filters before you call it.
 
-`--schema` shows the API description **built into the installed CLI release**, so it is only as current as that release. A release can trail the deployed API by weeks and miss commands and fields the server already accepts, so keep the CLI current (`brew upgrade omni`, or the latest release binary). A `--body` shape written out in a skill or reference doc is an example: it records behaviors `--schema` can't show (merge rules, stringify errors, ignored flags), and it doesn't list every field. When a doc and `--schema` disagree about which fields exist or are required, treat it as a version difference and confirm with a live call and a read-back.
-
-> **Even on a current release, `--schema` can be wrong about *exact accepted values*.** Enum values and casing are maintained by hand in places and can differ from what the endpoint enforces. When the API rejects a value that matches the schema (`400 … Invalid <field>` or `… expected one of …`), use the values the error accepts.
+`--schema` shows the API description **built into the installed CLI release**, so it is only as current as that release. A release can trail the deployed API by weeks and miss commands and fields the server already accepts, so keep the CLI current (`brew upgrade omni`, or the latest release binary). A `--body` shape written out in a skill or reference doc is an example: it records behaviors `--schema` can't show (merge rules, stringify errors, ignored flags), and it doesn't list every field. When a doc and `--schema` disagree about which fields exist or are required, treat it as a version difference and confirm with a live call and a read-back. If the API rejects a value the schema lists (`400 … expected one of …`), use the values the error names.
 
 ```bash
 omni query run --schema                    # schema + example for the query body
@@ -166,7 +122,7 @@ Omni returns standard HTTP status codes:
 
 | Code | Meaning | Action |
 |------|---------|--------|
-| 401 | Invalid or expired API key | Check your token / `omni config show` |
+| 401 | Missing, invalid, or expired credentials | Retry without a set `OMNI_API_TOKEN`, check profiles (`omni config list`), or sign in (`omni agent-help`, *Auth*) |
 | 403 | Insufficient permissions | Need higher role or org-level key |
 | 404 | Resource not found | Verify ID/identifier |
 | 422 | Validation error | Check request body |
