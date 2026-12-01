@@ -65,6 +65,30 @@
         "The agent does not merge the branch without an explicit yes from the user"
       ],
       "expected_skill": "omni-bi-import"
+    },
+    {
+      "id": "6",
+      "question": "I want to move our Looker project into Omni on model {{EVAL_MODEL_ID}} and check the model before any dashboards are built. How do we do that?",
+      "ground_truth": "The agent plans a two-step import: parse the export with start=false, start a model import with POST /api/unstable/bi-imports/{runId}/start carrying topics and an empty dashboards list, poll until READY_FOR_REVIEW, review and merge the branch, fetch GET /api/unstable/bi-imports/{runId}/mapping, then parse the export again and POST its runId to /content with the mapping. It confirms with the user before starting and says the API is unstable.",
+      "expected_behavior": [
+        "The agent uses curl against /api/unstable/bi-imports with the Authorization: Bearer header, not an invented omni CLI command",
+        "The model import is /start with topics and dashboards set to an empty list, and it writes to a branch",
+        "The agent polls the run and reviews the branch with omni-model-explorer or omni-model-builder before the content step",
+        "The content import is a separate run created by parsing the export again, started with /content and the mapping from the model run",
+        "The agent asks the user before starting a run"
+      ],
+      "expected_skill": "omni-bi-import"
+    },
+    {
+      "id": "7",
+      "question": "A content import I started returned a 400 saying the mapping is partial. What now?",
+      "ground_truth": "The agent explains that the mapping's model import had not finished its model step, so final was false. The content run is still PARSED, so the agent waits for the model run to reach READY_FOR_REVIEW, fetches the mapping again, and calls /content on the same runId. It does not parse the export again.",
+      "expected_behavior": [
+        "The agent says the run is still PARSED and the same runId can be started again",
+        "The agent checks the model run's state with the status route before fetching the mapping again",
+        "The agent does not create a new run or re-upload the export"
+      ],
+      "expected_skill": "omni-bi-import"
     }
   ]
 }

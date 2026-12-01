@@ -29,11 +29,13 @@ Report to the user before pass 2:
 
 The same published datasource or table usually recurs across workbooks. Build one map from view name to binding, confirm it with the user, and reuse it for every run. Prefer `{"view": "<name>"}` once an earlier run's branch has been merged and the view exists in the model, so later imports reuse it and the model does not grow a copy per workbook.
 
+With the two-step path, import the shared model once with a model import and build every workbook's dashboards from that run's mapping (`/content`), so the model does not grow a copy per workbook. A mapping covers the views, fields and topics the chosen dashboards reach, so import the topics the whole set uses together. Keep the mapping JSON in the ledger.
+
 Order the runs so shared views land first: start the exports that cover the most common datasources, merge their branches, then start the rest bound to the merged views.
 
 ## Pass 3: start a few at a time
 
-Keep at most 3 runs in flight. Start the next when one reaches `READY_FOR_REVIEW`, `COMPLETE` or `FAILED`. Poll each in-flight run every 30 seconds.
+Keep at most 3 runs in flight. Start the next when one reaches `READY_FOR_REVIEW`, `COMPLETE`, `FAILED`, `CANCELLED` or `REJECTED`. Poll each in-flight run every 30 seconds.
 
 Stop starting new runs and report when:
 

@@ -8,9 +8,10 @@ The source is detected from the files, so nothing names it in the request. Send 
 | Power BI | The report, with its model folder zipped beside it | A thin report carries no model. If the model is a different version of the dataset the report binds, the parse warns and names the tables the model lacks. |
 | Looker | The LookML project (zipped) with the dashboard JSON exports | `.dashboard.lookml` files in the project are read as dashboards too. A dashboard whose `missingModels` is not null reads explores the upload did not include. |
 | Sigma | The workbook export | |
+| Metabase | | The API accepts it. This skill has no file guidance for it; check the parse. |
 | HTML page | The `.html` file | Imported as an Omni app, not a dashboard. Needs apps enabled for the organization. |
 
-Fetching straight from the source tool with credentials (the wizard's connect mode) is not available through the API. Export the files first.
+Fetching straight from the source tool with credentials (the wizard's connect mode) is not available through the API. Export the files first. A content import takes the same files as the model import; parse the export again for it.
 
 ## Tableau specifics
 
