@@ -14,22 +14,12 @@ Explore and understand an Omni semantic model through the Omni CLI. This is the 
 Configure the Omni CLI:
 
 ```bash
-# Verify the Omni CLI is installed — if not, ask the user to install it
-# See: https://github.com/exploreomni/cli#readme
-command -v omni >/dev/null || echo "ERROR: Omni CLI is not installed."
+omni config list     # several profiles? ask the user which, then: omni config use <name>
+omni whoami whoami   # confirms auth and lists your permissions
+omni update check -o json 2>/dev/null || true   # updateAvailable: true? tell the user and share both upgrade commands
 ```
 
-```bash
-# Show available profiles and select the appropriate one
-omni config list
-# If multiple profiles exist, ask the user which to use, then switch:
-omni config use <profile-name>
-
-# Confirm the active profile is authenticated and inspect your permissions:
-omni whoami whoami
-```
-
-> **Auth**: a profile authenticates with an **API key** or **OAuth**. If `whoami` (or any call) returns **401**, hand off — ask the user to run `! omni config login <profile>` (OAuth 2.1 browser flow; it blocks ~2 min on the browser). Don't run `config login` yourself in a headless/CI session (no browser → timeout); on a local interactive machine you *may*. See the [**`omni-api-conventions`**](../../rules/omni-api-conventions.mdc) rule for profile setup (`omni config init --auth oauth`) and discovering command and request-body shapes with `--schema`.
+> If `omni` isn't installed, ask the user to install it ([CLI README](https://github.com/exploreomni/cli#readme)). On an auth error: a set `OMNI_API_TOKEN` overrides the profile, so retry once without it (`env -u OMNI_API_TOKEN omni whoami whoami`); otherwise follow `omni agent-help` (*Auth*) to have the user sign in.
 
 API keys: Settings > API Keys (Organization Admin) or User Profile > Manage Account > Generate Token (Personal Access Token).
 
@@ -108,6 +98,14 @@ omni models yaml-get <modelId> --branch-id <branchId>
 
 The `mode` parameter: `combined` (default) merges schema + shared model; `extension` shows only shared model customizations.
 
+When a model, view, field or topic uses `extends`, a `combined` read omits what `extends` brings in. Read with `--fully-resolved true` (only with `--mode combined`) before saying a view, field or topic exists or is missing, and when comparing models that extend the same parent:
+
+```bash
+omni models yaml-get <modelId> --mode combined --fully-resolved true
+```
+
+An `extends:` on a topic's inline view isn't expanded in either read; list the topic's fields with `omni models get-topic`. Edit from the `combined` read (`omni-model-builder` → `references/editing-existing-files.md` → *Exceptions*).
+
 The `files` map is keyed by each file's **full stored path** (e.g. `MARTS/order_items.view`), and `--file-name` is a regex on read. Reuse that exact key — including any folder prefix — when editing with `omni-model-builder`; a shortened name creates a duplicate instead of editing the original.
 
 ## Model Architecture
@@ -118,7 +116,7 @@ Omni has three layers:
 2. **Shared Model** — analytics engineer customizations (dimensions, measures, labels, topics, AI context)
 3. **Workbook Model** — per-dashboard customizations (ad-hoc, not shared)
 
-When exploring, use the `combined` view to see everything available.
+When exploring, use the `combined` view to see everything available, fully resolved wherever `extends` is used ([Step 4](#step-4-read-the-model-yaml)).
 
 ## Key Concepts
 
@@ -141,6 +139,8 @@ When exploring, use the `combined` view to see everything available.
 ## Fallback: Expected View Missing from `yaml-get`
 
 Use this pattern only when normal exploration comes up short — the user names a specific view and it's absent from the `yaml-get` or `get-topic` response, or a relationship references a view that doesn't appear. If `yaml-get` returned what you expected, skip this section.
+
+On a model that uses `extends`, first re-read it fully resolved ([Step 4](#step-4-read-the-model-yaml)). An inherited view appears only in that read.
 
 **Why it happens:** `yaml-get` only returns views from currently-loaded schemas. If a schema is **offloaded or inactive**, its views won't show up. The `get-schemas` call surfaces *all* schemas the connection knows about — including offloaded and inactive ones — so it's the right next step before telling the user "not found."
 

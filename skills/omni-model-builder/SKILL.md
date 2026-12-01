@@ -12,22 +12,12 @@ Create and modify Omni's semantic model through the YAML API — views, topics, 
 ## Prerequisites
 
 ```bash
-# Verify the Omni CLI is installed — if not, ask the user to install it
-# See: https://github.com/exploreomni/cli#readme
-command -v omni >/dev/null || echo "ERROR: Omni CLI is not installed."
+omni config list     # several profiles? ask the user which, then: omni config use <name>
+omni whoami whoami   # confirms auth and lists your permissions
+omni update check -o json 2>/dev/null || true   # updateAvailable: true? tell the user and share both upgrade commands
 ```
 
-```bash
-# Show available profiles and select the appropriate one
-omni config list
-# If multiple profiles exist, ask the user which to use, then switch:
-omni config use <profile-name>
-
-# Confirm the active profile is authenticated and inspect your permissions:
-omni whoami whoami
-```
-
-> Auth: if `whoami` or any call returns 401, ask the user to run `! omni config login <profile>`. Profile setup, when you may run the login yourself, and `--schema`: the [`omni-api-conventions`](../../rules/omni-api-conventions.mdc) rule.
+> If `omni` isn't installed, ask the user to install it ([CLI README](https://github.com/exploreomni/cli#readme)). On an auth error: a set `OMNI_API_TOKEN` overrides the profile, so retry once without it (`env -u OMNI_API_TOKEN omni whoami whoami`); otherwise follow `omni agent-help` (*Auth*) to have the user sign in.
 
 You need Modeler or Connection Admin permissions. Add `-o json` to any command to force structured output for parsing (default `auto` is human in a TTY, JSON when piped).
 
@@ -64,9 +54,7 @@ When downstream content needs a field or view that isn't merged yet, use a branc
 - Profile the data before modelling it. Check grain (`COUNT(*)` vs `COUNT(DISTINCT <key>)` on every fact), implied units (value ÷ quantity per category, to catch a "hours" column that holds money), and where history starts (older records may need an opening balance). Ask the business owner what an ambiguous term ("fee type", "status") means before building on a guess.
 - Keep eval-created files on branches until confirmed — when you create fields/views for validation, report the branch name/id, validation status, and test-query result; merging follows the rule above.
 - Edit with `yaml-create`, not `create-field`, `update-field`, `update-view`, `update-topic` or `models update`: they can [report success without making the change](references/editing-existing-files.md#field-view-and-topic-commands).
-- Known bug: a child layer can store a copy of an inherited `sql:` query view's SQL (extension, workbook model, branch) and stop following the parent. Cause: an undeclared column (assume one for `SELECT *` or CTEs) or a removed dimension. Until fixed ([removing a copy](references/editing-existing-files.md#inherited-sql-query-views)):
-  1. Read `--mode extension` first: a view-level `sql:` you didn't write is that copy; an `ignored: true` dimension means any write stores one. Tell the user.
-  2. Otherwise write the whole `--mode combined` read back with `"mode": "extension"` (`combined` copies it on the second edit). Change, add or hide; never remove. Re-check per step 1.
+- An earlier write may have left a copy of the parent's `sql:` in a child layer (extension, workbook model, branch) of a `sql:` query view; that layer then ignores changes to the parent's SQL. Before editing such a view, read `--mode extension`: a view-level `sql:` you didn't write is that copy. Tell the user, and [remove it](references/editing-existing-files.md#inherited-sql-query-views) only with their OK.
 
 ## Discovering Commands
 
@@ -111,10 +99,9 @@ omni models yaml-create <modelId> --body '{
 ```
 
 > Editing an existing file: read it whole with `--mode combined`, write it whole with `"mode": "combined"`, read it back in both modes. [Exceptions](references/editing-existing-files.md#exceptions):
-> - Inherited `sql:` query view with an undeclared column: see *Known Issues*.
-> - `"mode": "merged"`, on a branch only: for [`relationships`](references/editing-existing-files.md#relationships) and to [drop an override](references/editing-existing-files.md#removing-an-override).
+> - `"mode": "merged"`, on a branch only: for [`relationships`](references/editing-existing-files.md#relationships), to [drop an override](references/editing-existing-files.md#removing-an-override), and to expose a query view column the shared model ignores ([Dimensions](references/query-views.md#dimensions)).
 > - New file: either mode. Delete: empty `yaml`, `"mode": "extension"`, if inherited; else `yaml-delete --mode extension`.
-> - `extends`: edit from the combined read; fully-resolved content needs `"fullyResolved": true` (not yet for field or topic inline-view `extends`).
+> - `extends`: edit the combined read and add nothing the parent already provides (a key with the parent's value is stored as a duplicate); don't write fully-resolved content back.
 >
 > `fileName` is the exact `yaml-get` key, folder prefix included; a mismatch silently creates a duplicate ([inspect a branch](references/model-layers.md#inspecting-a-branch)).
 

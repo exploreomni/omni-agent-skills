@@ -12,22 +12,12 @@ Manage your Omni instance — connections, users, groups, user attributes, permi
 ## Prerequisites
 
 ```bash
-# Verify the Omni CLI is installed — if not, ask the user to install it
-# See: https://github.com/exploreomni/cli#readme
-command -v omni >/dev/null || echo "ERROR: Omni CLI is not installed."
+omni config list     # several profiles? ask the user which, then: omni config use <name>
+omni whoami whoami   # confirms auth and lists your permissions
+omni update check -o json 2>/dev/null || true   # updateAvailable: true? tell the user and share both upgrade commands
 ```
 
-```bash
-# Show available profiles and select the appropriate one
-omni config show
-# If multiple profiles exist, ask the user which to use, then switch:
-omni config use <profile-name>
-
-# Confirm the active profile is authenticated and inspect your permissions:
-omni whoami whoami
-```
-
-> **Auth**: a profile authenticates with an **API key** or **OAuth**. If `whoami` (or any call) returns **401**, hand off — ask the user to run `! omni config login <profile>` (OAuth 2.1 browser flow; it blocks ~2 min on the browser). Don't run `config login` yourself in a headless/CI session (no browser → timeout); on a local interactive machine you *may*. See the [**`omni-api-conventions`**](../../rules/omni-api-conventions.mdc) rule for profile setup (`omni config init --auth oauth`) and discovering command and request-body shapes with `--schema`.
+> If `omni` isn't installed, ask the user to install it ([CLI README](https://github.com/exploreomni/cli#readme)). On an auth error: a set `OMNI_API_TOKEN` overrides the profile, so retry once without it (`env -u OMNI_API_TOKEN omni whoami whoami`); otherwise follow `omni agent-help` (*Auth*) to have the user sign in.
 
 If no CLI profile exists but the environment provides credentials, pass them explicitly:
 
@@ -127,6 +117,14 @@ omni scim groups-update <groupId> --body '{
   "Operations": [{ "op": "add", "path": "members", "value": [{ "value": "new-user-uuid" }] }]
 }'
 ```
+
+## Custom Organization Roles (CLI ≥ 1.7.0)
+
+`omni custom-organization-roles` (`list`, `create`, `update <role-id>`, `delete <role-id>`) manages org-level roles that grant capabilities on top of a user's base role; today the one grant is `allowViewUsageAnalytics` (the Analytics page, AI Hub usage dashboards and the usage analytics MCP tool). `appliesTo` (`standard` or `external`) fixes which users can hold a role: only standard roles can grant usage analytics, and `appliesTo` can't change while anyone holds the role.
+
+Grant with `user-set <userId>` or `user-group-set <groupId>` (the SCIM group id). Both **replace** the principal's whole set with `customOrganizationRoleIds` (`[]` clears it) and return the new set. No command reads a principal's current grants, so before granting a role to someone who may already hold others, ask the user for the full set they should end up with. Don't send only the new id.
+
+A **403 `Feature not enabled`**, even for an org admin, means custom organization roles aren't turned on for the org. It's not a permission problem: tell the user, and don't try to work around it.
 
 ## User Attributes
 
@@ -328,7 +326,7 @@ status, before reporting it done.
 
 ## AI Credits
 
-The `omni ai credit-controls-*` commands read and update AI credit controls for the organization, for users, and for entity groups; the `omni ai credit-usage-*` commands read usage for the current billing period, and `credit-usage-users-read` takes membership ids. Required permissions, CLI versions, feature flags, and examples: [references/ai-credits.md](references/ai-credits.md).
+The `omni ai credit-controls-*` commands read and update AI credit controls for the organization, users, entity groups, and (CLI ≥ 1.7.0) user groups; the `omni ai credit-usage-*` commands read usage for the current or an earlier billing period, and `credit-usage-users-read` takes membership ids. Required permissions, CLI versions, feature flags, and examples: [references/ai-credits.md](references/ai-credits.md).
 
 ## Color Palettes
 

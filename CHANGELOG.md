@@ -6,17 +6,45 @@ Changelog tracking begins with the next release. Historical releases are not bac
 
 Since 1.11.0 both plugins share one version, held in `versions.json` and stamped into the manifests by CI. Entries below 1.11.0 use the older scheme, where the heading number belonged to whichever plugin that release was for — which is why those version numbers do not read in order.
 
-## [1.27.0] - 2026-11-11
+## [1.27.0] - 2026-11-30
 
 ### omni-analytics
 
-_Summary: new `omni-bi-import` skill for migrating dashboards from other BI tools through the unstable BI import API._
+_Summary: synced skills with CLI 1.7.0. Covers the OAuth device-grant login, custom organization roles, user-group AI credit limits, deleting context files, and document CSV tables and input columns. Also dropped workarounds for API spec drift that has since been fixed._
 
 **Added**
-- **`omni-bi-import`.** Imports a Tableau, Power BI, Looker or Sigma export with `/api/unstable/bi-imports`: parse with `start=false`, bind views to tables, start, poll, review fidelity, then accept, merge or reject. References cover what to upload per source, bulk migrations, and errors. The API is unstable and has no CLI command yet, so the skill uses `curl`. Checked end to end against a local instance with a Tableau workbook.
+- **`omni-admin` — *Custom Organization Roles*.** The new `omni custom-organization-roles` group (CLI ≥ 1.7.0): the `allowViewUsageAnalytics` grant, `appliesTo` rules, the fact that `user-set` / `user-group-set` replace the whole set and no command reads it back, and that `403 Feature not enabled` means the org doesn't have the feature.
+- **`omni-admin` — *AI Credits*.** The user-group credit limit and usage commands (`credit-controls-user-groups-list` / `-update`, `credit-usage-user-groups-read`; CLI ≥ 1.7.0). Covers how group caps combine with per-user and default limits, and why usage reflects current membership. Usage reads also take `period: "YYYY-MM"` for earlier months; the reference previously said current month only.
+- **`omni-content-builder` — *CSV tables and input columns*.** `documents v2-create-csv-table` and `v2-create-input-column` (CLI ≥ 1.7.0), live-tested: key rules, the refusals, which tile types are accepted, and that `editMode: "published"` lets every viewer write to the warehouse.
 
 **Changed**
-- **`omni-content-builder`, `omni-model-builder`, `omni-modeler` agent.** Related-skills lists point to `omni-bi-import`.
+- **`omni-api-conventions` rule — *Discovering request body shapes*.** Removed the warning that `--schema` enum values can be wrong on a current release. The API's published schemas now match what the endpoints enforce; a one-line fallback (use the values a 400 names) stays.
+- **`omni-ai-optimizer` — *Context Files*.** `omni context-files delete` (CLI ≥ 1.7.0) replaces the claim that context files can't be deleted.
+- **`omni-query` and `omni-model-builder`.** The `cache` values and the `models validate` response shape now point at `--schema`, which publishes them correctly, instead of restating them.
+- **All skills' *Prerequisites*, the `omni-admin-agent` / `omni-analyst` agents, and the `omni-api-conventions` rule's *Authentication* section.** Cut the repeated login instructions (about 170 lines) down to a three-command preflight (`omni config list`, `omni whoami whoami`, and a best-effort `omni update check -o json` that shares both upgrade commands when `updateAvailable` is true) and one note. Signing in, including the CLI 1.7.0 device-code login, is now covered once by `omni agent-help` (*Auth*), which ships with the CLI and so stays current. The note keeps the one thing an agent didn't work out by itself in testing: a stale `OMNI_API_TOKEN` silently overrides a working profile, so retry once without it before asking the user to sign in. Skills also no longer link to the rule for auth, since that link only resolves in a full-repo install.
+- **`omni-content-explorer` and `omni-content-builder` — fixes for common live-call failures.** Read documents with `documents v2-get`: the v1 `documents get` 404s on a workbook-only document that exists. Poll dashboard and app downloads with the start response's `job_id` (snake_case), since reading `jobId` sent `None` as the job id. Name every required tile key (`type` plus the eight query collections) in the main skill, and never send `join_paths_from_topic_name: null`.
+
+### omni-integrations
+
+**Changed**
+- **All three integration skills.** Aligned *Prerequisites* with the slim three-command preflight (`omni config list`, `omni whoami whoami`, best-effort `omni update check -o json`) and `omni agent-help` (*Auth*) handoff note.
+
+## [1.26.5] - 2026-11-11
+
+### omni-analytics
+
+_Summary: `omni-model-explorer` reads models that use `extends` fully resolved. `omni-model-builder` drops the extension-mode exception for inherited `sql:` query views and adds filter binding in query views, member-topic order in composites, and where a missing primary key gets fixed._
+
+**Fixed**
+- **`omni-model-explorer` — *Read the Model YAML*.** Where a model, view, field or topic uses `extends`, read with `--fully-resolved true` to see what it inherits. An inline view's `extends` isn't expanded in either read.
+- **`omni-model-explorer` — *Expected view missing*.** Check the fully resolved read first; an inherited view appears only there.
+- **`omni-model-builder` — *Known Issues*, *Editing existing files*.** Inherited `sql:` query views are edited in `combined` mode like other files. A copy of the parent's SQL that an earlier write left in a child layer is found with `--mode extension` and removed with an empty `extension` write.
+- **`omni-model-builder` — *Editing existing files*.** On any `extends` (model, view, field, topic, inline view), edit the combined read and add nothing the parent already provides, since a same-value key is stored as a duplicate; a view only the parent defines is written as `<view name>.view`. Don't write fully-resolved content back; the `fullyResolved` flag is rejected for field-level and inline-view `extends`.
+- **`omni-model-builder` — *Troubleshooting*.** A missing primary key is added in the shared model on a branch; a query view or `sum_distinct_on` covers only its own queries.
+
+**Added**
+- **`omni-model-builder` — *Query Views*.** `bind_all_filters` forwards nothing in a topic built only on query views; bind the inner filter to a filter-only field. New *Dimensions* section: the `dimensions:` section is the full list of queryable columns; edit from the combined read in `combined` mode, list new columns, keep each `sql:` view dimension's `sql:`, and use `merged` on a branch to expose a column the shared model ignores.
+- **`omni-model-builder` — *Composite topics*.** Topic-scoped view `display_order` sets member-topic order in the field picker; the `topics:` list only breaks ties.
 
 ## [1.26.4] - 2026-11-11
 
