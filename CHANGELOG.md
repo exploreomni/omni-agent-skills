@@ -6,6 +6,18 @@ Changelog tracking begins with the next release. Historical releases are not bac
 
 Since 1.11.0 both plugins share one version, held in `versions.json` and stamped into the manifests by CI. Entries below 1.11.0 use the older scheme, where the heading number belonged to whichever plugin that release was for — which is why those version numbers do not read in order.
 
+## [1.28.0] - 2026-12-01
+
+### omni-analytics
+
+_Summary: new `omni-bi-import` skill for migrating another BI tool's model and dashboards through the unstable BI import API, one step at a time or in one run._
+
+**Added**
+- **`omni-bi-import`.** Imports a Tableau, Power BI, Looker or Sigma export in two steps an agent can check: a model import (`/start` with `topics` and no dashboards) that writes the model to a branch and a mapping, then a content import (`/content`) that builds the dashboards from that mapping, or onto an existing shared model with no mapping. Also covers the one-run path, parse-only with `start=false`, table bindings, polling and the run states, reading the fidelity report, accept, reject and cancel, and the four MCP tools (`import-bi-model`, `import-bi-content`, `get-bi-import`, `get-bi-import-mapping`) that need the `bi-import` feature flag. The API is unstable and has no CLI command, so the skill uses `curl`. References cover what to upload per source, request fields, limits and retries, bulk migrations, and errors. Checked against the Omni source, not yet against a live instance.
+
+**Changed**
+- **`omni-content-builder`, `omni-model-builder`, `omni-modeler` agent.** Related-skills lists point to `omni-bi-import`.
+
 ## [1.27.0] - 2026-11-30
 
 ### omni-analytics
