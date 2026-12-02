@@ -149,7 +149,8 @@ Multiple entries are **AND**-combined:
 
 This reference covers the filter **shapes** as used in a **single query** (`query run` / a tile's `query.filters`). Everything about how filters and controls live in a **document** is owned by **omni-content-builder**:
 
-- **Tab-level** — cross-field OR (`MULTI_FIELD_FILTER` in a tile's `query.controls`), "is from another query" (`by_query` / `type:"query"`, referencing a sibling tab), and interactive controls (`FIELD_SELECTION`, `TOP_N`, …).
+- **Tab-level** — cross-field OR (`MULTI_FIELD_FILTER` in a tile's `query.controls`), "is from another query" (`type:"query"` with `query_id`, referencing a sibling tab; see [Filter a tab by another tab's results](../../omni-content-builder/references/controls.md#filter-a-tab-by-another-tabs-results)), and interactive controls (`FIELD_SELECTION`, `TOP_N`, …).
+  - In `query run`, the source query goes inline as `view_query` in place of `query_id`. There the subquery always keeps `view_query`'s `limit`, even with `disregard_limit: true`, and a limit without `sorts` keeps an arbitrary subset. Leave `limit` out of `view_query` for the full list.
 - **Dashboard** — filter controls in `document.controls`, and **wiring controls/filters to tiles**: the per-tile **`map`** scoping (`false` = exclude a tile, `"<fieldName>"` = remap, omit/empty = apply to all by `config.fieldName`) and layout placement (without a content-item a control lands in the HIDDEN CONTROLS tray).
 
 → [controls.md](../../omni-content-builder/references/controls.md) and [containers.md](../../omni-content-builder/references/containers.md). The filter-value **shapes** those controls carry (string/number/date/boolean/null/composite/user_attribute) are the ones documented above.
