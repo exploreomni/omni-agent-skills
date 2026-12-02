@@ -20,6 +20,7 @@ In the [v2 documents API](documents-v2.md), `controls.data` holds dashboard filt
 - [Control vs. content-item — and syncing a filter across pages](#control-vs-content-item--and-syncing-a-filter-across-pages)
 - [Mustache control tokens (in markdown/text tiles)](#mustache-control-tokens-in-markdowntext-tiles)
 - [Filters and controls in a create body](#filters-and-controls-in-a-create-body)
+- [Filter a tab by another tab's results](#filter-a-tab-by-another-tabs-results) — "is from another query"
 - [Model it or control it?](#model-it-or-control-it) — a filter-only field in the model vs a dashboard control
 - [Reusing a filter from another dashboard](#reusing-a-filter-from-another-dashboard)
 - [See also](#see-also)
@@ -207,7 +208,7 @@ Each shape below is a `controls.data.<id>.config` body. Common optional metadata
 
 - **Every filter MUST include `fieldName`** — fully qualified (e.g. `"users.state"`) — or it won't bind to any column. Date filters take **no timeframe bracket** (`order_items.created_at`, not `created_at[month]`).
 - Configs read back from UI-built dashboards also carry `topic` and `base_view` (see the date-filter example above). Keep `topic`; `base_view` is accepted and ignored.
-- Filter `config.type` values: `omni documents v2-create --schema --field controls.data`. Common shapes are below; for the **filter-value shapes** of any type (incl. `composite` / `user_attribute` / `query` and the per-`kind` enums), see omni-query's [filter-expressions.md](../../omni-query/references/filter-expressions.md). When still unsure, build the filter in the Omni UI and read it back — `omni documents v2-get <identifier>` returns a `controls` slice you can copy directly into a patch.
+- Filter `config.type` values: `omni documents v2-create --schema --field controls.data`. Common shapes are below; for the **filter-value shapes** of any type (incl. `composite` / `user_attribute` and the per-`kind` enums), see omni-query's [filter-expressions.md](../../omni-query/references/filter-expressions.md); for `query`, see [Filter a tab by another tab's results](#filter-a-tab-by-another-tabs-results). When still unsure, build the filter in the Omni UI and read it back — `omni documents v2-get <identifier>` returns a `controls` slice you can copy directly into a patch.
 - **`filterControlType` must match `config.type`.** `singleValueEquals` and `multiValueEquals` are for `string` filters only; `singleDay` and `timeframe` are for `date` filters only. The API doesn't check the pairing. On a `number` filter, `singleValueEquals` drops every value a viewer picks in the filter bar, so only the saved default ever applies and a required filter never clears. For buttons or a dropdown on a number field, see [Single select on a number field](#single-select-on-a-number-field).
 
 ### String dropdown
@@ -410,6 +411,26 @@ omni documents v2-create --body '{
   "queryPresentations": { … }
 }'
 ```
+
+## Filter a tab by another tab's results
+
+The UI filter "is from another query" keeps the rows whose value appears in a column of a sibling tab. It is stored in the filtered tab's `query.filters`, keyed by that tab's field:
+
+```jsonc
+"filters": {
+  "order_items.user_id": {
+    "type": "query",
+    "query_id": "1",                   // the source tab's key in queryPresentations.data
+    "field_name": "sessions.user_id",  // the source tab's column
+    "is_negative": false,              // true = "is not from another query"
+    "disregard_limit": true            // the UI's "Remove query limit" checkbox
+  }
+}
+```
+
+- The UI leaves Remove query limit unticked (`disregard_limit: false`). The subquery then keeps the source tab's sorts and `limit` (1,000 on a new tab), as in `ORDER BY … LIMIT 1000`, so the filter matches only the source tab's first 1,000 rows by its sort: a top-N filter.
+- For membership ("customers who had an abandoned-cart session"), send `disregard_limit: true`. The subquery then has no limit and returns the full list.
+- `is_negative: true` compiles to `NOT IN` over the source values with nulls removed, so a null in the source column does not empty the result.
 
 ## Model it or control it?
 
