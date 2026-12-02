@@ -140,7 +140,7 @@ The request names the composite in `join_paths_from_topic_name` and carries no `
 | `@<topic>.<view>.<field>` | A measure of one member topic, or a filter on one member topic. |
 | `@_shared_measures_.<name>` | A shared measure. |
 
-Write the `@` form in queries. `omni query run` also accepts `<topic>.<view>.<field>`, a bare shared dimension name and an unambiguous `view.field`, and rewrites them to `@` addresses. Saved queries don't: sample queries and aggregate-table (`materialized_query`) fields need the `@` form. In model SQL, `${<topic>.<view>.<field>}` and `${@<topic>.<view>.<field>}` both resolve.
+Write the `@` form in queries, with each member topic's name as written, spaces included (`@Order Lines.order_items.count`). `omni query run` also accepts `<topic>.<view>.<field>`, a bare shared dimension name and an unambiguous `view.field`, and rewrites them to `@` addresses. Saved queries don't: sample queries and aggregate-table (`materialized_query`) fields need the `@` form. In model SQL, `${<topic>.<view>.<field>}` and `${@<topic>.<view>.<field>}` both resolve.
 
 ```json
 {

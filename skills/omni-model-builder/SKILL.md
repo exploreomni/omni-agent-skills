@@ -68,7 +68,7 @@ omni models yaml-create --schema  # Print the body's JSON schema + a filled exam
 
 > Always work in a branch — never write directly to production — and first check you *can* branch. Branching requires full-model access. Run `omni whoami whoami --model-id <modelId>`: `QUERY_FULL_MODEL` present → you can create a branch (and `UPDATE` present → you can merge/promote it, else open a PR / request a merge); absent → you can't branch — a one-off field belongs in the document's workbook model instead (`omni-content-builder` → *Updating a Dashboard's Model*). Full permission→capability map: `omni-admin` → Model Roles & Caller Access.
 
-> [Hub-and-spoke](references/editing-existing-files.md#hub-and-spoke-setups): write to the model ID you were given.
+> [Hub-and-spoke](references/editing-existing-files.md#hub-and-spoke-setups): write to the model ID you were given, and validate a hub change in every spoke through the org-wide branch.
 
 ### Step 0: Create a Branch
 
