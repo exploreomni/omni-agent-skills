@@ -38,14 +38,14 @@ filters:
 ## `topic:` and where the view lives
 
 - Shared model: `topic:` is optional. Without it, the inner query starts from `base_view` and joins other views through the model's relationships. With it, the query also takes that topic's joins and always-on conditions, such as its `always_where_sql`; set it when the query needs them. Restricted queriers can query a topic built on either form.
-- Workbook model: set `topic:` to a shared topic or composite topic. A workbook `query:` view without `topic:`, and any workbook `sql:` view, stop restricted queriers from running any query on that workbook model, shared topics included ("WORKBOOK models with changes to Topics are restricted"). A workbook change to the `sql` of a field that topic filters or joins on stops their queries on that topic (`omni-content-builder` → `references/workbook-model.md`, *Fields a topic filters or joins on*).
+- Workbook model: set `topic:` to a shared topic or composite topic. Once a workbook topic or relationship uses a workbook `query:` view without `topic:`, or any workbook `sql:` view, restricted queriers can't run any query on that workbook model, shared topics included ("WORKBOOK models with changes to Topics are restricted", or "... join Relationships ..."). A workbook change to the `sql` of a field that topic filters or joins on stops their queries on that topic (`omni-content-builder` → `references/workbook-model.md`, *Fields a topic filters or joins on*).
 
 ## Before writing a `sql:` view
 
 A `sql:` view is SQL kept outside the model's fields and relationships. Write one only after ruling out the modeled form for its shape:
 
 - A grid of every member of two lists: a `cross` join ([Cross joins](global-relationships.md#cross-joins)).
-- A delimited list or array in a column: a dimension with `nested_on_field` on the base view.
+- An array in a column: a dimension with `nested_on_field` on the base view. Split a delimited string into an array in the parent dimension's `sql` first.
 - "Is this row in set X" tests, such as UNION arms applied in order of precedence: one shared `query:` view per test, one row per key, each joined `one_to_one` to the base view, and a CASE dimension that applies the precedence.
 - An aggregate over an aggregate: a `query:` view.
 
