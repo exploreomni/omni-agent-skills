@@ -10,18 +10,17 @@ Since 1.11.0 both plugins share one version, held in `versions.json` and stamped
 
 ### omni-analytics
 
-_Summary: `omni-content-builder` documents table pagination, lists every conditional-format rule type, says how to show a `#` at the start of a markdown label, stops pointing a tile's table formatting at `resultConfig`, and adds the "is from another query" tab filter, which acts as a top-N filter unless its limit is removed. `omni-query` hides a selected field the same way._
+_Summary: `omni-content-builder` covers table paging, conditional-format rule types, `#` in markdown labels, where a tile's table formatting goes, and the "is from another query" filter._
 
 **Added**
-- **`omni-content-builder` — *Paging a table*.** `enablePagination: true` in the `omni-table` inner config (off by default) lets viewers page past `limit`, which becomes the page size; each page re-runs the query with `query.offset`. Size the page to the tile and sort on every dimension. Downloads never show the bar.
-- **`omni-content-builder` — *Filter a tab by another tab's results*.** The stored `type: "query"` shape; with `disregard_limit` off (the UI default) the filter keeps the source tab's sort and limit.
+- **`omni-content-builder` — *Paging a table*.** `enablePagination` pages a table past its `limit`, one `limit`-sized page at a time.
+- **`omni-content-builder` — *Filter a tab by another tab's results*.** The `type: "query"` filter keeps the source tab's limit unless `disregard_limit: true`.
 
 **Fixed**
-- **`omni-content-builder` — *Table display & conditional formatting*.** Every valid `rule.type` for number, date and text rules, with the value keys each takes. An unknown type is stored without an error and never matches. A banded text column takes one `text-equal-to` rule per label.
-- **`omni-content-builder` — *Text & AI tile config*.** A label that starts with `#` renders as a heading or loses the `#`; the full-width `＃` (U+FF03) renders.
-- **`omni-content-builder` — `documents-v2.md`, `queryPresentations.md`, *resultConfig*.** `resultConfig` is for the workbook's Results table settings; a tile's table display and conditional formatting go in the inner `visConfig` config. Removed `columnOrder`, `hiddenColumns` and `columnWidths`, which aren't `resultConfig` keys.
-- **`omni-content-builder` — *Table display & conditional formatting*; `omni-query` — *Validation rules and gotchas*.** A table tile hides a selected field's column with `fieldVisibility` in its inner config; a chart tile plots only the fields in `visConfig.fields`.
-- **`omni-query` — *Deploying filters in a document*.** An inline `view_query` in `query run` always keeps its limit; dropped `by_query`, which is not a stored key.
+- **`omni-content-builder` — *Table display & conditional formatting*.** Every valid `rule.type`; an unknown type is stored but never matches.
+- **`omni-content-builder` — *Text & AI tile config*.** A label starting with `#` renders as a heading; `＃` (U+FF03) shows the sign.
+- **`omni-content-builder` — *resultConfig*; `omni-query` — *Validation rules and gotchas*.** `resultConfig` is the workbook's Results table; a table tile hides a column with `fieldVisibility`.
+- **`omni-query` — *Deploying filters in a document*.** An inline `view_query` keeps its `limit`; dropped `by_query`, which isn't a stored key.
 
 ## [1.27.0] - 2026-11-30
 
