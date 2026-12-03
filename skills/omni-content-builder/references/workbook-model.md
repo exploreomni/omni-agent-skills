@@ -13,7 +13,7 @@ Each document has a **workbook model** that extends the shared model. This refer
 > Then place the field. In order:
 > 1. **Can it be a calculation?** A table calculation is scoped to a **single query/tile** (computed on the result set). Prefer one for logic local to one query — but lean to a model field (→ #2/#3) when (a) the **query shape rules a calc out**, or (b) you're building **multiple queries at once** and the same logic spans them and can be expressed as a dimension/measure. **Window-shaped logic** (running total, moving average, % change) should almost always stay a calc — it runs post-query on the result set, not in-warehouse; only reach for an in-warehouse field when the window must span rows *outside* the result set. (See `omni-query`'s table-calculation guidance.)
 > 2. **Reusable elsewhere *and* you can branch (`QUERY_FULL_MODEL`)?** Add it to a **branch on the shared model** and follow **`omni-model-builder`** to create, validate, and ship it — merge it yourself only if you have `UPDATE`, otherwise open a PR / request a merge.
-> 3. **One-off for this dashboard (and not a calculation) — *or* reusable but you can't branch (no `QUERY_FULL_MODEL`)?** Add it to the **workbook model** — see [Building a tile that queries a workbook-model field](#building-a-tile-that-queries-a-workbook-model-field) below.
+> 3. **One-off for this dashboard (and not a calculation) — *or* reusable but you can't branch (no `QUERY_FULL_MODEL`)?** Add it to the **workbook model** — see [Building a tile that queries a workbook-model field](#building-a-tile-that-queries-a-workbook-model-field) below. Leave the `sql` of any field a topic filters or joins on as it is: [Fields a topic filters or joins on](#fields-a-topic-filters-or-joins-on).
 > 4. **Unsure** (or reusable + can-branch, but the creator may not want a shared-model change)? Ask the creator where the field should live.
 > 5. **Never write to the schema model** — it's auto-generated and read-only.
 >
@@ -67,6 +67,23 @@ omni models yaml-create <draftWorkbookModelId> --body '{
 `fileName` must be `"model"`, `"relationships"`, or end with `.view` or `.topic`. The `yaml` value is a YAML string (not a JSON object) containing the view's *contents* — no `views:` wrapper. Writing to a workbook model skips git sync entirely — authorization is still checked against the underlying shared model's permissions.
 
 > **The YAML you write here is ordinary model YAML — don't improvise it.** For the exact shape of dimensions, measures (incl. **filtered measures** like a count over a boolean flag), aggregate types, formats, and topics, follow **`omni-model-builder`** → `references/modelParameters.md`, and for filter conditions `references/yaml-filter-syntax.md`. A filtered measure's `filters:` value is always an **operator object** (`{ is: true }`, `{ greater_than: 100 }`), never a bare scalar — `is_flag: true` and `status: "complete"` are rejected as invalid filter specs.
+
+## Fields a topic filters or joins on
+
+A workbook model must not change the `sql` of a field that a topic uses in `access_filters`, `always_where_sql`, `always_where_filters` or a join condition. If it does, every query a Restricted Querier runs on that topic in the workbook is refused:
+
+```
+WORKBOOK models with changes to a field used by a topic access filter (topic: order_items, field: users.state) are restricted.
+```
+
+For the other uses the message says `always_where` or `join condition` in place of `access filter`. A topic that one of the workbook's `query:` views names with `topic:` is checked too. The check is per topic: a topic that doesn't filter or join on the changed field still runs, even if it joins the same view. Admins' queries aren't checked, so to see the refusal, plan the query (`"planOnly": true`) with `userId` set to a Restricted Querier (`omni-query` → `references/request-options.md`).
+
+These still run:
+- a `label` or `description` on the field
+- a new field that reads it, such as `sql: ${users.state}`
+- two `query:` views with `topic:` joined in a workbook topic (a workbook query view needs `topic:`: `omni-model-builder` → `references/query-views.md`)
+- a composite topic in the workbook
+- `primary_key: true` on a view that has none. Omni stores it on the view as `custom_compound_primary_key_sql`, so the field doesn't change.
 
 ## Building a tile that *queries* a workbook-model field
 

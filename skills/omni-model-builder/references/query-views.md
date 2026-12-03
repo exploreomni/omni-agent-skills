@@ -38,7 +38,7 @@ filters:
 ## `topic:` and where the view lives
 
 - Shared model: `topic:` is optional. Without it, the inner query starts from `base_view` and joins other views through the model's relationships. With it, the query also takes that topic's joins and always-on conditions, such as its `always_where_sql`; set it when the query needs them. Restricted queriers can query a topic built on either form.
-- Workbook model: set `topic:` to a shared topic or composite topic. A workbook `query:` view without `topic:`, and any workbook `sql:` view, stop restricted queriers from running any query on that workbook model, shared topics included ("WORKBOOK models with changes to Topics are restricted").
+- Workbook model: set `topic:` to a shared topic or composite topic. A workbook `query:` view without `topic:`, and any workbook `sql:` view, stop restricted queriers from running any query on that workbook model, shared topics included ("WORKBOOK models with changes to Topics are restricted"). The workbook also must not change the `sql` of a field that topic filters or joins on (`omni-content-builder` → `references/workbook-model.md`, *Fields a topic filters or joins on*).
 
 ## Before writing a `sql:` view
 
