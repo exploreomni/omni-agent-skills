@@ -19,7 +19,7 @@ _Summary: `omni-model-builder` keeps schema-layer dimensions as stored, document
 - **`omni-model-builder` — *Before writing a `sql:` view*.** The modeled forms to rule out first.
 - **`omni-model-builder` — *Level of detail*.** One subquery per LOD field; a `sum` returns 0 for an empty key; `cancel_query_filters` applies.
 - **`omni-model-builder` — *YAML filter syntax*, *Parameters*.** `not: <value>` keeps NULL rows; `max` on a boolean is true when any row is.
-- **`omni-content-builder` — *Fields a topic filters or joins on*.** A workbook model that changes the `sql` of a field a topic uses in an access filter, always-where condition or join gets every Restricted Querier query on that topic refused; lists the workbook forms that still run. `SKILL.md`, `omni-admin` *Model Roles*, and `omni-model-builder` *Model layers* and *Query views* link to it.
+- **`omni-content-builder` — *Fields a topic filters or joins on*.** Omni refuses a Restricted Querier's queries on a topic when the workbook model changes the `sql` of a field that topic uses in an access filter, always-where condition or join; the workbook forms that still run. `SKILL.md`, `omni-admin` *Model Roles* and `omni-model-builder` *Query views* link to it.
 - **`omni-model-builder` evals.** Case 18: showing 'Unknown' for null states adds a new dimension.
 
 **Changed**
