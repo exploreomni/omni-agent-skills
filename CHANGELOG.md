@@ -19,7 +19,7 @@ _Summary: `omni-content-builder` documents table pagination, lists every conditi
 **Fixed**
 - **`omni-content-builder` — *Table display & conditional formatting*.** Every valid `rule.type` for number, date and text rules, with the value keys each takes. An unknown type is stored without an error and never matches. A banded text column takes one `text-equal-to` rule per label.
 - **`omni-content-builder` — *Text & AI tile config*.** A label that starts with `#` renders as a heading or loses the `#`; the full-width `＃` (U+FF03) renders.
-- **`omni-content-builder` — `documents-v2.md`, `queryPresentations.md`, *resultConfig*.** `resultConfig` holds the workbook's Results table settings; a tile's table display and conditional formatting go in the inner `visConfig` config. Removed `columnOrder`, `hiddenColumns` and `columnWidths`, which aren't `resultConfig` keys.
+- **`omni-content-builder` — `documents-v2.md`, `queryPresentations.md`, *resultConfig*.** `resultConfig` is for the workbook's Results table settings; a tile's table display and conditional formatting go in the inner `visConfig` config. Removed `columnOrder`, `hiddenColumns` and `columnWidths`, which aren't `resultConfig` keys.
 - **`omni-content-builder` — *Table display & conditional formatting*; `omni-query` — *Validation rules and gotchas*.** A table tile hides a selected field's column with `fieldVisibility` in its inner config; a chart tile plots only the fields in `visConfig.fields`.
 - **`omni-query` — *Deploying filters in a document*.** An inline `view_query` in `query run` always keeps its limit; dropped `by_query`, which is not a stored key.
 
