@@ -428,7 +428,7 @@ The UI filter "is from another query" keeps the rows whose value appears in a co
 }
 ```
 
-- The UI leaves Remove query limit unticked (`disregard_limit: false`). The subquery then keeps the source tab's sorts and `limit` (1,000 on a new tab), as in `ORDER BY … LIMIT 1000`, so the filter matches only the source tab's first 1,000 rows by its sort: a top-N filter.
+- The UI leaves Remove query limit unticked (`disregard_limit: false`). The subquery then keeps the source tab's sorts and `limit` (1,000 on a new tab), so the filter matches only the source tab's top rows by its sort.
 - For membership ("customers who had an abandoned-cart session"), send `disregard_limit: true`. The subquery then has no limit and returns the full list.
 - `is_negative: true` compiles to `NOT IN` over the source values with nulls removed, so a null in the source column does not empty the result.
 

@@ -541,7 +541,7 @@ Each tile's `visConfig` shows the persisted `chartType`, `fields`, and inner `vi
 
 ## resultConfig
 
-Optional field on `queryPresentation` holding the workbook's Results table settings, in the same shape as the omni-table inner config below.
+Optional field on `queryPresentation` for the workbook's Results table settings, in the same shape as the omni-table inner config below.
 
 ### Table display & conditional formatting
 
@@ -592,11 +592,11 @@ Text rules compare the cell's raw value, case-sensitive. A banded text column ta
 
 A table tile shows at most `limit` rows, and never more than 50,000. To let viewers page through the rest, set `enablePagination: true` in the inner config (`visConfig.visConfig.config`); it is off by default. `limit` is then the page size, and each page re-runs the query with `query.offset`.
 
-- Set `limit` so a page and the bar below it fit the tile; count the rows a PNG render shows ([downloads.md](downloads.md)). The bar sits in the table footer after the page's last row and has first, previous and next only.
+- Set `limit` so a page and the bar below it fit the tile; count the rows a PNG render shows ([downloads.md](downloads.md)). The bar sits in the table footer after the page's last row.
 - Sort on every dimension in `query.fields`, so pages don't overlap or skip rows.
 - A PNG or PDF download shows the rows that fit the tile and never the bar.
 
-```json
+```jsonc
 "prefersChart": false,
 "visConfig": {
   "chartType": "table",
@@ -610,8 +610,8 @@ A table tile shows at most `limit` rows, and never more than 50,000. To let view
   "sorts": [
     { "column_name": "order_items.id", "sort_descending": false },
     { "column_name": "order_items.status", "sort_descending": false }
-  ],
-  "...": "the other required query fields"
+  ]
+  // plus the other required query fields
 }
 ```
 
