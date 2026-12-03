@@ -48,7 +48,7 @@ If your extension defines a dimension but there's no schema layer base dimension
 
 ### Changing the values of a schema dimension
 
-A dimension the schema layer generates takes only keys that leave its values unchanged, such as `label`, `group_label`, `description`, `hidden`, `format`, `synonyms`, `ai_context`, `drill_fields` and `primary_key`, in every layer: shared model, extension, branch, workbook model and a topic's `views:` block. A change to its values (replacing nulls, CASE buckets, trimming, padding, casting) goes in a new dimension whose `sql:` references the column, with its own label and description; hiding the column is optional. A `sql:` on the schema dimension itself would give every field, filter and dashboard that uses it the new values (an `is null` filter stops matching once nulls become 'Unknown'), and no field would return the stored value.
+Give a dimension the schema layer generates only keys that leave its values unchanged, such as `label`, `group_label`, `description`, `hidden`, `format`, `synonyms`, `ai_context`, `drill_fields` and `primary_key`, in every layer: shared model, extension, branch, workbook model and a topic's `views:` block. A change to its values (replacing nulls, CASE buckets, trimming, padding, casting) goes in a new dimension whose `sql:` references the column, with its own label and description; hiding the column is optional. A `sql:` on the schema dimension itself would give every field, filter and dashboard that uses it the new values (an `is null` filter stops matching once nulls become 'Unknown'), and no field would return the stored value.
 
 ```yaml
 dimensions:
