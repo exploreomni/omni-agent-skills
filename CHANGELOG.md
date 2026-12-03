@@ -10,24 +10,21 @@ Since 1.11.0 both plugins share one version, held in `versions.json` and stamped
 
 ### omni-analytics
 
-_Summary: `omni-model-builder` keeps schema-layer dimensions as stored, documents every `join_type`, says where a query view needs `topic:`, notes what LOD fields and `not:` filters compile to, and says which fields a workbook model must leave unchanged so Restricted Queriers can still query its topics._
+_Summary: `omni-model-builder` leaves schema dimensions as stored, documents every `join_type`, says where a query view needs `topic:`, and adds LOD and filter notes; `omni-content-builder` says which workbook changes lock Restricted Queriers out of a topic._
 
 **Added**
-- **`omni-model-builder` — *Join types*, *Directional joins*.** What each `join_type` keeps; `right_left` and `left_right` keep one named side in every topic.
-- **`omni-model-builder` — *Cross joins*.** A grid of expected combinations, paired in `where_sql` and laid against the fact with a composite, shows the missing ones.
-- **`omni-model-builder` — *Query views*.** `topic:` is optional in the shared model; a workbook query view needs `query:` with `topic:`.
+- **`omni-model-builder` — *Join types*, *Directional joins*, *Cross joins*.** What each `join_type` keeps; a `cross` grid in a composite finds missing combinations.
+- **`omni-model-builder` — *Query views*.** `topic:` is optional in the shared model and required in a workbook model.
 - **`omni-model-builder` — *Before writing a `sql:` view*.** The modeled forms to rule out first.
-- **`omni-model-builder` — *Level of detail*.** One subquery per LOD field; a `sum` returns 0 for an empty key; `cancel_query_filters` applies.
-- **`omni-model-builder` — *YAML filter syntax*, *Parameters*.** `not: <value>` keeps NULL rows; `max` on a boolean is true when any row is.
-- **`omni-content-builder` — *Fields a topic filters or joins on*.** Omni refuses a Restricted Querier's queries on a topic when the workbook model changes the `sql` of a field that topic uses in an access filter, always-where condition or join; the workbook forms that still run. `SKILL.md`, `omni-admin` *Model Roles* and `omni-model-builder` *Query views* link to it.
-- **`omni-model-builder` evals.** Case 18: showing 'Unknown' for null states adds a new dimension.
+- **`omni-model-builder` — *Level of detail*, *YAML filter syntax*, *Parameters*.** What a LOD field compiles to; `not:` keeps NULL rows; `max` on a boolean.
+- **`omni-content-builder` — *Fields a topic filters or joins on*.** A workbook change to one refuses a Restricted Querier's queries on that topic.
+- **`omni-model-builder` evals.** Case 18: 'Unknown' for null states goes in a new dimension.
 
 **Changed**
-- **`omni-model-builder` — *Understanding Schema Layer vs Extension Layer*.** No `sql:` on a schema-layer dimension; a value change goes in a new dimension.
-- **`omni-model-builder` — *Topic-Scoped View Definitions*.** A topic-scoped override of a schema-layer dimension becomes a new field too.
+- **`omni-model-builder` — *Understanding Schema Layer vs Extension Layer*, *Topic-Scoped View Definitions*.** No `sql:` on a schema-layer dimension; a value change goes in a new dimension.
 
 **Fixed**
-- **`omni-model-builder` — *Cross-View Fields in Views*.** A view field joined only through a topic's `relationships:` fails validation (`referenced_view_not_joinable`).
+- **`omni-model-builder` — *Cross-View Fields in Views*.** A field joined only through a topic's `relationships:` fails with `referenced_view_not_joinable`.
 - **`omni-model-explorer` — *Key Concepts*.** The `join_type` list adds `left_right`, `right_left` and `cross`.
 - **`omni-model-builder` — *Query view examples*.** A shared `query:` view no longer "needs a topic".
 

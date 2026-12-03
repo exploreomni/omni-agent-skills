@@ -30,7 +30,7 @@ Getting `relationship_type` right prevents fanout and symmetric aggregate errors
 | `left_right` | Every `join_from_view` row | The same, when the complete list is the `join_from_view` |
 | `cross` | Every pairing of rows | Listing every combination that should exist, to find the missing ones ([Cross joins](#cross-joins)) |
 
-Omni adds a join only when the query uses a field from the joined view, so an `inner` join or a relationship's `where_sql` drops rows only from those queries.
+Omni adds a join only when the query, or the topic's always-where conditions, use a field from the joined view, so an `inner` join or a relationship's `where_sql` drops rows only from those queries.
 
 ### Directional joins
 
@@ -44,7 +44,10 @@ Omni adds a join only when the query uses a field from the joined view, so an `i
   join_type: right_left
 ```
 
-The `order_items` topic then joins `order_items RIGHT JOIN products`: every product appears, and an order line with no matching product drops out. A topic based on `products` gets `products LEFT JOIN order_items`, the same rows `always_left` gives. Write `left_right` when the relationship names the complete list as `join_from_view`. In the relationships file the join type applies to every topic that joins the two views. When the topic can start from the complete list, `always_left` from that base view gives the same rows.
+- The `order_items` topic then joins `order_items RIGHT JOIN products`: every product appears, and an order line with no matching product drops out.
+- A topic based on `products` gets `products LEFT JOIN order_items`, the same rows `always_left` gives.
+- Write `left_right` when the relationship names the complete list as `join_from_view`.
+- In the relationships file, the join type applies to every topic that joins the two views.
 
 ### Cross joins
 
@@ -53,7 +56,7 @@ A `cross` join pairs every row of one view with every row of another. Use it to 
 The grid:
 
 - Omni drops `on_sql` from a `cross` relationship when it saves. Pair rows within a key, here the company, in the relationship's [`where_sql`](https://docs.omni.co/modeling/relationships/parameters/where-sql.md).
-- `join_type: inner` with the key match in `on_sql` returns the same grid. A topic `always_where_sql` also pairs the rows, but it joins `count_runs` into every query in the topic, so a warehouse in a company with no runs drops out even of warehouse-only queries.
+- `join_type: inner` with the key match in `on_sql` returns the same grid.
 - Set `relationship_type: many_to_many`, on the `inner` form too. With `many_to_one`, a measure on `warehouses` counts each warehouse once per run.
 
 ```yaml
