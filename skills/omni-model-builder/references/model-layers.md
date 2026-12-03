@@ -4,7 +4,7 @@ Omni uses a layered approach where each layer builds on top of the previous:
 
 1. Schema Layer — Auto-generated from your database. Reflects tables, views, columns, and their types. Kept in sync via schema refresh.
 2. Shared Model Layer — Your governed semantic model. Where you define dimensions, measures, joins, and topics that are reusable across the organization.
-3. Workbook Model Layer — Ad hoc extensions within individual workbooks. Used for experimental fields before promotion to shared model.
+3. Workbook Model Layer — Ad hoc extensions within individual workbooks. Used for experimental fields before promotion to shared model. It must not change the `sql` of a field a topic filters or joins on (`omni-content-builder` → `references/workbook-model.md`, *Fields a topic filters or joins on*).
 4. Branch Layer — Intermediate development layer. Used when working in branches before merging changes to shared model.
 
 The schema layer is the source of truth for table/column structure (refreshed when the database changes); all user-created content (dimensions, measures, relationships, topics) flows through the shared model layer. You build and modify it in branches (see [Safe Development Workflow](../SKILL.md#safe-development-workflow) in SKILL.md) before merging back to the shared model.
