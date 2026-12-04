@@ -10,7 +10,7 @@ Since 1.11.0 both plugins share one version, held in `versions.json` and stamped
 
 ### omni-analytics
 
-_Summary: `omni-model-builder` covers what a hub change does to each spoke and how to check it on the org-wide branch, where new topic and view files land, a write that silently saves nothing, and per-order yes/no flags from a query view._
+_Summary: `omni-model-builder` covers what a hub change does to each spoke and how to check it on the org-wide branch, where new topic and view files land, a write that silently saves nothing, per-order yes/no flags from a query view, and that saved composite queries no longer need the `@`._
 
 **Added**
 - **`omni-model-builder` — *Hub-and-spoke setups*.** Validate every spoke through the `orgBranchId`; the hub writes that break a spoke, `ignored_views`, and branch deltas.
@@ -19,6 +19,9 @@ _Summary: `omni-model-builder` covers what a hub change does to each spoke and h
 - **`omni-model-builder` — *Writing Topics*, *Cross-View Fields in Views*, *Querying a composite*.** An empty join is `{}`; a pass-through fact join brings broken fields; `@<topic>` takes spaces.
 - **`omni-model-builder` — *Extended Views*.** A role view inherits schema, table and fields from `extends:`; write only what differs.
 - **`omni-model-builder` — evals.** A hub topic whose base table one spoke lacks.
+
+**Fixed**
+- **`omni-model-builder` — *Querying a composite*; `omni-ai-optimizer` — *Sample queries*.** The `@` is optional in sample queries, query views and aggregate tables too.
 
 ## [1.27.0] - 2026-11-30
 
