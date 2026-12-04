@@ -21,7 +21,7 @@ _Summary: `omni-model-builder` covers what a hub change does to each spoke and h
 - **`omni-model-builder` — evals.** A hub topic whose base table one spoke lacks.
 
 **Fixed**
-- **`omni-model-builder` — *Querying a composite*; `omni-ai-optimizer` — *Sample queries*.** The `@` is optional in sample queries, query views and aggregate tables too.
+- **`omni-model-builder` — *Querying a composite*; `omni-ai-optimizer` — *Composite topic sample queries*.** The `@` is optional in sample queries, query views and aggregate tables too.
 
 ## [1.27.0] - 2026-11-30
 
