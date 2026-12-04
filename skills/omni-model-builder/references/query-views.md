@@ -47,3 +47,48 @@ To change one, read it with `--mode combined`, which lists every dimension and, 
 - New column: add it to the SQL or `fields:` and add its dimension. A column the section doesn't list is ignored.
 - `sql:` view: give every dimension you add a `sql:` in the form the read shows. A dimension sent without its `sql:` loses it, and the column no longer resolves.
 - On a branch, a column the shared model ignores can't be exposed by a `combined` or `extension` write. Read the file with `--mode merged`, add the dimension, and write it with `"mode": "merged"`. A later `combined` save of that file on the branch hides it again; once the branch is merged, it stays.
+
+## Yes/no flags from line conditions
+
+To flag each order by whether any of its lines meets a condition, build a `query:` view with one row per order:
+
+- On the view whose column the condition tests, add a hidden `count_distinct` measure of that view's primary key, limited to the qualifying rows with a measure `filters:` block.
+  - For a `<>` condition, use a `CASE` in `sql:` instead (`CASE WHEN ${status} <> 'Complete' THEN ${id} END`): `<>` leaves out NULL rows, and a `not:` filter keeps them.
+  - Keep each condition on the measure's own view: one on another view's field breaks or warns in every topic that doesn't join that view ([Cross-View Fields in Views](topic-scoped-definitions.md#cross-view-fields-in-views)).
+- In the query view, map the order key and each measure in `fields:`, make the key the primary key, and give each flag a dimension with `groups`.
+- In the shared model, leave out `topic:` unless the flags should follow that topic's conditions: with `topic:`, its always-where conditions and `required: true` default filters apply to the inner query; with only `base_view`, none do.
+- Join the query view many to one on the order key.
+
+```yaml
+# order_items.view
+measures:
+  returned_lines:
+    sql: ${id}
+    aggregate_type: count_distinct
+    filters:
+      status:
+        is: Returned
+    hidden: true
+```
+
+```yaml
+# order_flags.query.view
+query:
+  fields:
+    order_items.order_id: order_id
+    order_items.returned_lines: returned_lines
+  base_view: order_items
+dimensions:
+  order_id:
+    primary_key: true
+  returned_lines:
+    hidden: true
+  has_return:
+    sql: ${returned_lines}
+    label: Has a Return
+    groups:
+      - filter:
+          greater_than: 0
+        name: Y
+    else: N
+```

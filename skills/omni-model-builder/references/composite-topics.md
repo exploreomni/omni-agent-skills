@@ -61,7 +61,7 @@ shared_dimensions:
 | `unrelated_dimension_handling` | What a member topic's own dimensions (neither shared dimensions nor on a shared view) can do in a query: `filter_only` (default), `null_fill`, or `repeat`. Below. |
 | `always_join_all_topics` | By default only topics with selected fields are included in the join; `true` includes every member. |
 | `fields`, `ai_context`, `required_access_grants` | As on a regular topic. |
-| `sample_queries` | As on a regular topic, with `topic` and `base_view` both set to the composite's name and every field in its `@` form. The validator doesn't check them. Full reference: `references/sample-queries.md` in the `omni-ai-optimizer` skill. |
+| `sample_queries` | As on a regular topic, with `topic` and `base_view` both set to the composite's name; field forms as in [Querying a composite](#querying-a-composite). Full reference: `references/sample-queries.md` in the `omni-ai-optimizer` skill. |
 
 Constraints:
 
@@ -140,7 +140,7 @@ The request names the composite in `join_paths_from_topic_name` and carries no `
 | `@<topic>.<view>.<field>` | A measure of one member topic, or a filter on one member topic. |
 | `@_shared_measures_.<name>` | A shared measure. |
 
-Write the `@` form in queries. `omni query run` also accepts `<topic>.<view>.<field>`, a bare shared dimension name and an unambiguous `view.field`, and rewrites them to `@` addresses. Saved queries don't: sample queries and aggregate-table (`materialized_query`) fields need the `@` form. In model SQL, `${<topic>.<view>.<field>}` and `${@<topic>.<view>.<field>}` both resolve.
+The `@` is optional. `<topic>.<view>.<field>` and `_shared_dimensions_.<name>` work in `omni query run`, sample queries, query views and aggregate-table (`materialized_query`) fields; `omni query run` and sample queries also take a bare shared dimension name or an unambiguous `view.field`. Omni resolves each to its `@` address, and a saved file reads back as written. Write each member topic's name as it is, spaces included (`@Order Lines.order_items.count`). In model SQL, `${<topic>.<view>.<field>}` and `${@<topic>.<view>.<field>}` both resolve.
 
 ```json
 {
