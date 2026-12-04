@@ -21,6 +21,7 @@ _Summary: `omni-content-builder` covers table paging, conditional-format rule ty
 - **`omni-content-builder` — *Text & AI tile config*.** A label starting with `#` renders as a heading; `＃` (U+FF03) shows the sign.
 - **`omni-content-builder` — *resultConfig*; `omni-query` — *Validation rules and gotchas*.** `resultConfig` is the workbook's Results table; a table tile hides a column with `fieldVisibility`.
 - **`omni-query` — *Deploying filters in a document*.** An inline `view_query` keeps its `limit`; dropped `by_query`, which isn't a stored key.
+- **`omni-query` — *Running Raw SQL*.** Parsed raw SQL drops `SELECT DISTINCT`; send `rewriteSql: false` to run SQL as written.
 
 ## [1.28.0] - 2026-12-07
 
