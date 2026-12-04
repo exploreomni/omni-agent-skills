@@ -20,7 +20,7 @@ _Summary: window measures (a `window:` block over other measures) and semi-addit
 
 **Changed**
 - **`omni-model-builder`.** The Step 2 note sending every window to table calculations is replaced by the new section.
-- **`omni-model-builder` — aggregate tables.** Queries that use a window measure can read an aggregate table.
+- **`omni-model-builder` — aggregate tables.** Queries with a window measure can read one; never map a window or `semi_additive` measure.
 - **`omni-content-builder` — workbook model.** A window several tiles share is a window measure on the shared model.
 - **`omni-query`.** Points to a window measure's query requirements.
 - **`omni-model-builder` — `level-of-detail.md`.** A balance read on the last date uses `semi_additive` instead of hand-written `omni_dimensionalize()`.
