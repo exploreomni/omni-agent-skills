@@ -13,8 +13,7 @@ Since 1.11.0 both plugins share one version, held in `versions.json` and stamped
 _Summary: `omni-model-builder` covers what a hub change does to each spoke and how to check it on the org-wide branch, where new topic and view files land, a write that silently saves nothing, and per-order yes/no flags from a query view._
 
 **Added**
-- **`omni-model-builder` — *Hub-and-spoke setups*.** Validate every spoke through the `orgBranchId`; the hub writes that break a spoke lacking a table, and the `ignored_views` fix.
-- **`omni-model-builder` — *Hub-and-spoke setups*.** A spoke branch's extension read is a delta (`added_joins`, `removed_joins`); write the whole topic layer.
+- **`omni-model-builder` — *Hub-and-spoke setups*.** Validate every spoke through the `orgBranchId`; the hub writes that break a spoke, `ignored_views`, and branch deltas.
 - **`omni-model-builder` — *Yes/no flags from line conditions*.** One row per order from same-view `count_distinct` measures, flagged with `groups`.
 - **`omni-model-builder` — *File names*, *Why the whole file*.** Topics land under their `group_label` folder, a folder renames a new view, and Omni reformats stored files.
 - **`omni-model-builder` — *Writing Topics*, *Cross-View Fields in Views*, *Querying a composite*.** An empty join is `{}`; a pass-through fact join brings broken fields; `@<topic>` takes spaces.
