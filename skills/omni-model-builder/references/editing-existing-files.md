@@ -76,16 +76,19 @@ Tested on a dbt-defined measure with a model-layer override (`sql` and `label`):
 
 In a hub-and-spoke setup (shared extensions, models that `extends` another), write to the shared model ID you were given. Whether it's the hub, a shared extension, or a model that extends another, that model (through a branch of it) is where the change goes. Don't move a change to the hub or to another extension because it seems to belong there; say so if it does, and still write where you were pointed unless told otherwise.
 
-Each spoke validates the hub's views, relationships and topics against its own connection, so a hub change can break a spoke whose database lacks a table. Branches with the same name on the hub and its spokes form one org-wide branch, and each `create-branch` response carries its `model.orgBranchId`. Pass that id as the branch id (`omni models validate <spokeId> --branch-id <orgBranchId>`, or `branchId` in `omni query run`) to read a spoke with the hub's branch, including a spoke with no branch of its own. Validate every spoke that extends the hub this way before the hub change merges.
+Each spoke validates the hub's views, relationships and topics against its own connection, so a hub change can break a spoke whose database lacks a table. Validate every spoke that extends the hub before the hub change merges:
+
+1. Create the branch on the hub. Branches with the same name across the org's models form one org-wide branch, and the `create-branch` response carries its `model.orgBranchId`.
+2. Pass that id as each spoke's branch id: `omni models validate <spokeId> --branch-id <orgBranchId>`, or `branchId` in `omni query run`. This works for a spoke with no branch of its own.
 
 - A relationship in the hub's `relationships` file whose view a spoke lacks is a blocking `no_such_view_in_relationship` in that spoke, and it stops validation of every other object there. Put a join that only one topic uses in that topic's `relationships:`.
 - A hub topic whose `base_view` a spoke lacks is a blocking `topic_base_view_not_found` there. A joined view the spoke lacks is a warning, and the topic leaves it out.
 - A hub layer on a schema view, even `primary_key: true` alone, makes the hub define that view, so a spoke without the table gets a blocking `table_not_found`.
 - For a spoke without those tables, list the views in [`ignored_views`](https://docs.omni.co/modeling/models/ignored-views.md) in that spoke's `model` file, by reference name (`*` matches the rest of a name). That hides the views and every topic based on them in that spoke.
 - Removing an `ignored_views` pattern brings back the views, their generated relationships and any topic based on them; validate again.
-- A table name with no database or schema in a field's SQL, such as a `WHERE id IN (SELECT ... FROM customer_programs)` subquery, resolves on the connection of the model running the query, so a hub field reads each spoke's own table.
+- A table name with no database or schema in a field's SQL, such as a `WHERE id IN (SELECT user_id FROM order_items)` subquery, resolves on the connection of the model running the query, so a hub field reads each spoke's own table.
 - On a spoke's branch, `--mode extension` shows only the branch's change over the spoke's main layer: a topic as `added_joins` and `removed_joins`, an unchanged `relationships` file as `[]`.
-- To change a topic layer the spoke already has, start from the main layer's read (the same read without `--branch-id`), make the change, and write the whole layer on the branch with `"mode": "extension"`; Omni stores the difference.
+- To change a topic layer the spoke already has, start from the main layer's read (the same read without `--branch-id`), make the change, and write the whole layer on the branch with `"mode": "extension"`. The branch then stores every join you sent, and they read back under `added_joins`.
 
 ## Branches of a shared extension
 

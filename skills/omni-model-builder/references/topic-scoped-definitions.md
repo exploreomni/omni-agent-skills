@@ -37,7 +37,7 @@ joins:
 
 When the same table needs multiple joins (e.g., `users` as buyer and seller), use the extended views pattern — not `join_to_view_as`. Two variants:
 
-Variant 1 — Global (reusable): Create a standalone `.view` file with `extends:`, a role-descriptive name, and a `description:`. `extends:` brings the base view's schema, table and fields, so the file holds only what differs, such as `label`, `folder`, or `hidden: true` for a view that only serves joins; a folder in its path changes its name ([File names](editing-existing-files.md#file-names)). Define the relationship globally — any topic can then join it like any other view.
+Variant 1 — Global (reusable): Create a standalone `.view` file with `extends:`, a role-descriptive name, and a `description:`. `extends:` brings the base view's schema, table and fields, so the file needs only what differs, such as `label`, `folder`, or `hidden: true` for a view that only serves joins; a folder in its path changes its name ([File names](editing-existing-files.md#file-names)). Define the relationship globally — any topic can then join it like any other view.
 
 Variant 2 — Topic-scoped (inline): Define the alias in the topic's `views:` block with its relationship in the same file. Use when the alias is not generally applicable in other topics.
 
