@@ -6,6 +6,23 @@ Changelog tracking begins with the next release. Historical releases are not bac
 
 Since 1.11.0 both plugins share one version, held in `versions.json` and stamped into the manifests by CI. Entries below 1.11.0 use the older scheme, where the heading number belonged to whichever plugin that release was for — which is why those version numbers do not read in order.
 
+## [1.27.1] - 2026-12-02
+
+### omni-analytics
+
+_Summary: `omni-content-builder` covers table paging, conditional-format rule types, `#` in markdown labels, where a tile's table formatting goes, and the "is from another query" filter._
+
+**Added**
+- **`omni-content-builder` — *Paging a table*.** `enablePagination` pages a table past its `limit`, one `limit`-sized page at a time.
+- **`omni-content-builder` — *Filter a tab by another tab's results*.** The `type: "query"` filter keeps the source tab's limit unless `disregard_limit: true`.
+
+**Fixed**
+- **`omni-content-builder` — *Table display & conditional formatting*.** Every valid `rule.type`; an unknown type is stored but never matches.
+- **`omni-content-builder` — *Text & AI tile config*.** A label starting with `#` renders as a heading; `＃` (U+FF03) shows the sign.
+- **`omni-content-builder` — *resultConfig*; `omni-query` — *Validation rules and gotchas*.** `resultConfig` is the workbook's Results table; a table tile hides a column with `fieldVisibility`.
+- **`omni-query` — *Deploying filters in a document*.** An inline `view_query` keeps its `limit`; dropped `by_query`, which isn't a stored key.
+- **`omni-query` — *Running Raw SQL*.** Parsed raw SQL drops `SELECT DISTINCT`; send `rewriteSql: false` to run SQL as written.
+
 ## [1.27.0] - 2026-11-30
 
 ### omni-analytics
