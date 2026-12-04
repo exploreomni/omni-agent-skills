@@ -10,18 +10,20 @@ Since 1.11.0 both plugins share one version, held in `versions.json` and stamped
 
 ### omni-analytics
 
-_Summary: window measures (a measure with a `window:` block over other measures), tested on a live instance._
+_Summary: window measures (a `window:` block over other measures) and semi-additive measures (`semi_additive`), tested on live instances._
 
 **Added**
 - **`omni-model-builder` — *Window measures*.** When to model one instead of a table calculation; the function must be the dialect's; never in a dimension.
 - **`omni-model-builder` — `window-measures.md`.** Shape, offset keys, validation, functions beyond `SUM` and `LAG`, query requirements, and a query view for history a filter removes.
 - **`omni-model-builder` evals.** A case for a reusable cumulative revenue measure.
+- **`omni-model-builder` — *Semi-additive measures*.** When to use `semi_additive` and `always_include`; `semi-additive-measures.md` has the shape and how rows are read.
 
 **Changed**
 - **`omni-model-builder`.** The Step 2 note sending every window to table calculations is replaced by the new section.
 - **`omni-model-builder` — aggregate tables.** Queries that use a window measure can read an aggregate table.
 - **`omni-content-builder` — workbook model.** A window several tiles share is a window measure on the shared model.
 - **`omni-query`.** Points to a window measure's query requirements.
+- **`omni-model-builder` — `level-of-detail.md`.** A balance read on the last date uses `semi_additive` instead of hand-written `omni_dimensionalize()`.
 
 ## [1.28.0] - 2026-12-07
 
