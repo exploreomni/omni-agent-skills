@@ -11,14 +11,22 @@ omni query run --body '{
   "query": {
     "modelId": "<model-id>",
     "fields": [],
-    "userEditedSQL": "select count(*) as cnt from ECOMM.ORDER_ITEMS"
+    "userEditedSQL": "select count(*) as cnt from ECOMM.ORDER_ITEMS",
+    "rewriteSql": false
   }
 }'
 ```
 
 - **`fields` must be present** (an array; may be empty `[]`); `table` is not needed. The SQL is authoritative — populated `fields`/`table` are ignored when `userEditedSQL` is set.
 - Runs against the model's **connection** — write warehouse-dialect SQL with fully-qualified names, not field references.
-- **`"rewriteSql": false`** runs your SQL verbatim (the default parses and re-emits it — re-quoting identifiers, aliasing projections into the `view.field` namespace). **`"dbtMode": true`** allows Jinja/dbt templating. (Both are camelCase; the `query` object is permissive, so a misspelled/snake_case key is silently dropped.)
+- `"rewriteSql": false` runs your SQL as written. Send it for ground truth, parity checks and any SQL with `DISTINCT`. Without it, when the SQL's tables map to model views (`summary.omni_sql_parse_failed: false`), Omni parses the SQL into its own query and re-emits it with `view.field` column names, which can change the result:
+  - `SELECT DISTINCT` is dropped at the top level, in CTEs and in `FROM` subqueries. `GROUP BY` and `COUNT(DISTINCT …)` are kept, so deduplicate with `GROUP BY` if you keep the parse.
+  - Joined to a deduplicated list, `COUNT(*)` becomes `COUNT(DISTINCT <primary key>)`: counts stay right while every `SUM` inflates.
+  - With `resultType` `json` or `csv`, the rows come back with no values.
+  - [`planOnly: true`](request-options.md) returns the SQL that would run in `summary.display_sql`; check it for the `DISTINCT`.
+
+  When the parse fails (tables not in the model), the SQL runs as written.
+- `"dbtMode": true` allows Jinja/dbt templating. Both keys are camelCase; the `query` object is permissive, so a misspelled or snake_case key is silently dropped.
 - **Permission-gated:** the querier's role must permit manually-written SQL. Without it the job fails — `error_type: "FORBIDDEN"`, *"queries based on manually written SQL are restricted"* — returned as **HTTP 200 with the error in the job body**, not a 4xx.
 - **Access behavior:** raw SQL bypasses **all** model controls — object-level **access grants**, row-level **access filters**, and **always_where** — and is invisible to Viewer/Restricted Querier roles in a dashboard. It's the most permissive pathway; use only for ad-hoc reads by privileged users, and **strip it from any reused/dashboard query** (see [Using Job Results in a Dashboard](job-result-to-presentation.md#using-job-results-in-a-dashboard)).
 - **Row cap:** an unbounded raw query is capped at **50,000 rows** (the response returns 50,001 — the cap plus one truncation sentinel). The envelope `limit` is **not** applied to raw SQL; put `LIMIT` in the SQL itself to bound results.
