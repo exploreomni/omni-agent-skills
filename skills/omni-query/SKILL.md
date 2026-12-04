@@ -88,7 +88,9 @@ Table calculations are AST objects in `calculations[]`, and each `calc_name` mus
 
 ## Running Raw SQL (`userEditedSQL`)
 
-Use `userEditedSQL` only when no topic can express the query or the user asks to run their SQL as-is; it is the most permissive non-topic pathway, so keep it to ad-hoc reads by privileged users and strip it from any reused or dashboard query. A `${}`-templated `userEditedSQL` from `generate-query` does not run through `query run`; treat it as a sign that the topic lacks a measure. An unbounded raw query stops at 50,000 rows whatever the envelope `limit`, so put `LIMIT` in the SQL. To run SQL as written (ground truth, parity checks, anything with `DISTINCT`), send `"rewriteSql": false`: by default Omni parses SQL over model tables into its own query, which drops `SELECT DISTINCT`. [raw-sql.md](references/raw-sql.md) has the body shape and options.
+Use `userEditedSQL` only when no topic can express the query or the user asks to run their SQL as-is; it is the most permissive non-topic pathway, so keep it to ad-hoc reads by privileged users and strip it from any reused or dashboard query. A `${}`-templated `userEditedSQL` from `generate-query` does not run through `query run`; treat it as a sign that the topic lacks a measure.
+
+An unbounded raw query stops at 50,000 rows whatever the envelope `limit`, so put `LIMIT` in the SQL. To run SQL as written (ground truth, parity checks, anything with `DISTINCT`), send `"rewriteSql": false`: by default Omni parses SQL over model tables into its own query, which drops `SELECT DISTINCT`. [raw-sql.md](references/raw-sql.md) has the body shape and options.
 
 ## Request-level options (outside `query`)
 
