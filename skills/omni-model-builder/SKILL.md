@@ -195,6 +195,15 @@ Rules, filter pins, joined views, [what not to declare](references/aggregate-awa
 
 Reach for `level_of_detail` when a measure has to be computed at a grain other than the query's: a per-customer total on every order row (`fixed:`), a finer aggregate summarized up (`always_include:`), or an amount held at a coarser grain while finer dims are on the report (`always_exclude:`). Grain matching, the outer-aggregate rule, template reuse and verification: [level-of-detail.md](references/level-of-detail.md).
 
+### Semi-additive measures
+
+Reach for `semi_additive` when a measure adds across entities but not over time, such as a balance, inventory on hand or headcount: a quarter shows the balance on its last date, not the sum of every snapshot.
+- It reads only the rows on the last date of one date dimension in each group of the query; `desc: true` reads the first date, for an opening balance.
+- Add `always_include: [<entity>]` when an entity can have no row on a group's last date; without it, that entity drops out of the total.
+- Use it in place of a hand-written `omni_dimensionalize()` pattern.
+
+Shape and how it reads rows: [semi-additive-measures.md](references/semi-additive-measures.md).
+
 ### Window measures
 
 A window measure is a measure whose `sql` applies a window function to other measures, with a `window:` block for `partition_by`, `order_by` and the frame. Omni builds the window, but unlike `aggregate_type` it doesn't supply the function: use one the connection's dialect supports as a window function ([Determine SQL Dialect](#determine-sql-dialect)). Where each case goes:

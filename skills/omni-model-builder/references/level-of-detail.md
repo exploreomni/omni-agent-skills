@@ -172,7 +172,7 @@ Give the template a typed placeholder, not `NULL`. A `min`/`max` child takes its
 `level_of_detail` and the `omni_dimensionalize()` table function express the same re-aggregation:
 
 - A bare `level_of_detail: { aggregate_type: agg, always_include: [] }` is equivalent to a hand-written `omni_dimensionalize(agg(${x}))` — both follow the live query grain.
-- Use `level_of_detail` to express `include` / `exclude` / `fixed` grains (the documented, declarative surface). Use `omni_dimensionalize()` directly for the bare "follow the query grain" case — most often semi-additive measures (flag the rows on the latest date, then sum only those).
+- Use `level_of_detail` to express `include` / `exclude` / `fixed` grains (the documented, declarative surface), and `omni_dimensionalize()` directly for the bare "follow the query grain" case. For a balance read on the last date, use [`semi_additive`](semi-additive-measures.md), which builds the same pattern.
 
 ## Verifying what a LOD does
 

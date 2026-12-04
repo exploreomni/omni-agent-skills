@@ -127,6 +127,7 @@ dimensions:
 | `sample_values` | Sample values for AI to understand magnitude |
 | `filters` | Filtered aggregations (see Measure Filters below) |
 | `window` | Makes the measure a window function over other measures; no `aggregate_type`. See [window-measures.md](window-measures.md) |
+| `semi_additive` | Reads only the rows on the last (or first) date of one date dimension in each query group; needs `aggregate_type`. See [semi-additive-measures.md](semi-additive-measures.md) |
 | `custom_primary_key_sql` | Custom dedup key for `*_distinct_on` aggregate types |
 | `display_order` | Overrides sort order in field picker |
 | `view_label` | Nests field under a different view |
