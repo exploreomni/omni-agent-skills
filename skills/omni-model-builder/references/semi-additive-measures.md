@@ -28,10 +28,10 @@ measures:
 
 | Key | Meaning |
 |---|---|
-| `order_by` | One entry: `field`, a dimension, and optional `desc: true`. Unlike a window measure's `order_by`, `null_sort` is refused when the file is written. |
+| `order_by` | One entry: `field`, a dimension or a timeframe such as `created_at[date]`, and optional `desc: true`. Unlike a window measure's `order_by`, `null_sort` is refused when the file is written. |
 | `always_include` | Optional list of dimensions. Each value contributes its own last row. |
 
-`level_of_detail` can't be on the same measure.
+`level_of_detail` and `window` can't be on the same measure. A query that selects one never reads an aggregate table: [What not to declare](aggregate-awareness.md#what-not-to-declare).
 
 ## How it reads rows
 
