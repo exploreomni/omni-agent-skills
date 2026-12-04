@@ -56,7 +56,7 @@ To flag each order by whether any of its lines meets a condition, build a `query
   - For a `<>` condition, use a `CASE` in `sql:` instead (`CASE WHEN ${status} <> 'Complete' THEN ${id} END`): `<>` leaves out NULL rows, and a `not:` filter keeps them.
   - Keep each condition on the measure's own view: one on another view's field breaks or warns in every topic that doesn't join that view ([Cross-View Fields in Views](topic-scoped-definitions.md#cross-view-fields-in-views)).
 - In the query view, map the order key and each measure in `fields:`, make the key the primary key, and give each flag a dimension with `groups`.
-- Leave out `topic:` unless the flags should follow that topic's filters: with `topic:`, the topic's `default_filters` apply to the inner query; with only `base_view`, none do.
+- In the shared model, leave out `topic:` unless the flags should follow that topic's conditions: with `topic:`, its always-where conditions and `required: true` default filters apply to the inner query; with only `base_view`, none do.
 - Join the query view many to one on the order key.
 
 ```yaml
@@ -84,7 +84,7 @@ dimensions:
   returned_lines:
     hidden: true
   has_return:
-    sql: ${order_flags.returned_lines}
+    sql: ${returned_lines}
     label: Has a Return
     groups:
       - filter:
