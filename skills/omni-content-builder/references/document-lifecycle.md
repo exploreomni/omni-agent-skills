@@ -107,7 +107,7 @@ omni documents v2-publish-draft <identifier>
 omni documents delete <identifier>
 ```
 
-Soft-deletes the document (moves to Trash).
+Soft-deletes the document (moves to Trash). Pass the published document's identifier: given a draft's identifier, it deletes the whole document the draft belongs to. To drop one draft, use `discard-draft` ([Failure handling](updating-dashboards.md#failure-handling)).
 
 ## Move Document
 
