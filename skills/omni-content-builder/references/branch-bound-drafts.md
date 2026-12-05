@@ -29,6 +29,8 @@ omni documents v2-patch-draft <identifier> --body '{
 
 > **Put `branchId` inside the body.** The CLI rejects `--branch-id` combined with `--body`; `--branch-id` works only when there is no `--body`. `branchId` is accepted only by `v2-patch-draft`, the call that creates the draft. `v2-patch-draft-by-identifier` rejects it, so a draft's branch is fixed when the draft is created.
 
+A document can have a main draft and one draft per branch at once. Opening a draft on another branch leaves the existing drafts alone.
+
 ### Verify the binding — always
 
 ```bash
@@ -56,7 +58,6 @@ The draft's workbook model extends the **branch** model, so branch-only fields r
 
 - `omni documents v2-publish-draft <identifier>` only sees the **main** draft. When only a branch-bound draft exists, it returns **404 "Document draft does not exist"**.
 - A branch-bound draft goes live by **merging the model branch**: `omni models merge-branch` publishes the branch's drafts by default (body `publish_drafts`, see `--schema`) and reports `published_drafts_count` / `failed_drafts_count`. Check both. Merging is a separate decision the user confirms (see `omni-model-builder`).
-- `omni documents discard-draft <identifier>` likewise targets the **main** draft and 404s when only a branch draft exists. Deleting the model branch does **not** auto-discard the branch draft (verified). The CLI has no verified way to discard a branch-bound draft — abandon it in the UI.
 
 ### Tell the creator it's a branch-bound draft
 
@@ -67,6 +68,18 @@ A branch-bound draft is **not a live, published dashboard** — it exists only a
 - that it **publishes only when that branch is merged** — until then, others (especially Viewers/Restricted Queriers) won't see it as a normal dashboard.
 
 This sets expectations and names the one action that finishes the job: merging the branch.
+
+## Discarding a branch-bound draft
+
+Put the draft's branch in the body:
+
+```bash
+omni documents discard-draft <identifier> --body '{"branchId": "<branch model id>"}'
+```
+
+Only that branch's draft is discarded, whether or not the document has a main draft. The main draft, other branches' drafts and the published document stay.
+
+Discard a branch's drafts before deleting the branch. Deleting the model branch leaves its drafts in place, and `discard-draft` with the deleted branch's id then returns 404 "Branch with id … does not exist".
 
 ## Workbook-model fields on a draft
 
