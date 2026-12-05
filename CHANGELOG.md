@@ -6,6 +6,17 @@ Changelog tracking begins with the next release. Historical releases are not bac
 
 Since 1.11.0 both plugins share one version, held in `versions.json` and stamped into the manifests by CI. Entries below 1.11.0 use the older scheme, where the heading number belonged to whichever plugin that release was for — which is why those version numbers do not read in order.
 
+## [1.27.4] - 2026-12-05
+
+### omni-analytics
+
+_Summary: `omni-content-builder` discards branch-bound drafts from the CLI and warns that `documents delete` with a draft's identifier deletes the whole document._
+
+**Fixed**
+- **`omni-content-builder` — *Discarding a branch-bound draft*.** `discard-draft` with `branchId` in the body discards only that branch's draft, replacing the claim that the CLI can't. Discard before deleting the branch.
+- **`omni-content-builder` — *Delete Document*.** Pass the published identifier; a draft's identifier deletes the whole document.
+- **`omni-content-builder` — *Creating a branch-bound draft*.** A document can have a main draft and one draft per branch at once.
+
 ## [1.27.0] - 2026-11-30
 
 ### omni-analytics

@@ -255,7 +255,7 @@ To bind a draft to a model branch, put `branchId` **in the `v2-patch-draft` body
 | 400 with per-field query errors | Tile query missing required collection fields | Send the full set (above) |
 | 404 not-found | Nonexistent document — also what `v2-patch-draft` returns if you pass a **draft** identifier (use `v2-patch-draft-by-identifier` for drafts) | Check which identifier you're holding |
 
-Discarding: v1 `omni documents discard-draft <publishedIdentifier>` discards the **main** draft (404s if only a branch draft exists).
+Discarding: `omni documents discard-draft <publishedIdentifier>` discards the main draft, and returns 404 "Draft with id … does not exist" when there is none. For a branch-bound draft, see [Discarding a branch-bound draft](branch-bound-drafts.md#discarding-a-branch-bound-draft).
 
 ## See also
 
