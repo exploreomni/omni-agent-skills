@@ -10,6 +10,10 @@ List the source dashboard's tiles by title, from the export file. Give each one 
 
 Ask the user for the source tool's values: a screenshot, a data export of the tile, or the numbers. Ask for one value per KPI tile and, for a chart or table, its total and one named row. Never fill in a source value yourself, and never take one from data rows inside the export file, which are as old as the export.
 
+Read both sides at the same moment. Run every Omni query for the comparison with `"cache": "SkipCache"`, and take the source values within minutes of it: a cached result or a warehouse that loaded rows in between gives a difference that is not an import fault. When a value differs, read both sides again before reporting it.
+
+SQL the user supplies in place of the source tool's numbers counts as source values for the tiles it covers. Say in the report that the comparison was against that SQL.
+
 Compare as the same kind of user. The source values and the Omni values must come from users who see the same rows; a row-level rule on either side makes a right tile look wrong. In Omni the values are those of the API key's user. Ask which user took the source values when a total is lower on one side.
 
 ## The filter states to compare
