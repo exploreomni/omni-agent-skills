@@ -15,6 +15,10 @@ curl -sS "$OMNI_BASE_URL/api/unstable/bi-imports?pageSize=50" \
 
 Follow `pageInfo.nextCursor` until it is absent. Never re-send a create for an export whose `title` already has a run that is not `FAILED`, `REJECTED` or `CANCELLED`.
 
+## Before pass 1: drop what nobody uses
+
+Ask the user which dashboards are still used before parsing any. The source tool's usage data answers it (Looker System Activity, Tableau's admin views, the Power BI activity log); ask for an export of views per dashboard over the last 90 days. Propose leaving out a dashboard with no views in that period, and one that duplicates another's tiles, and confirm the list with the user. Record each left-out dashboard and its reason in the ledger.
+
 ## Pass 1: parse everything
 
 Create each run with `start=false`. Parsing spends no AI credits, so it can run for the whole set. Record `runId`, `dashboards`, `unboundViews`, the `tables` and `candidates` with a non-null `cause`, and `fidelity.counts`.
@@ -46,6 +50,6 @@ Start one export alone first and review it fully before starting the rest. Its r
 
 ## Review and decide
 
-Review every run as in the skill's Review step; a batch does not waive it. Collect the decisions in the ledger and confirm them with the user in one list before sending any `accept` or `reject`.
+Review every run as in the skill's Review step; a batch does not waive it. Record each dashboard's outcome (`verified`, `not verified`, `differs`) in the ledger. Collect the decisions in the ledger and confirm them with the user in one list before sending any `accept` or `reject`.
 
 `branch` runs each write their own branch. Merging many branches that touch the same views can conflict; merge and re-check one at a time with `omni-model-builder`.

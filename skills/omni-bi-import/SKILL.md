@@ -22,7 +22,7 @@ Each step is a run, shown in the imports page in Omni (`runUrl`).
 - Fetch the mapping before you reject a run, and keep it: rejecting removes the run's files, and every run's files expire after 30 days.
 - A retried create makes a second run. Before retrying, list runs and match on `sourceDashboardName` (the `title` you sent). Keep at most 3 runs in flight.
 - `accept` applies only to a `workbook` run. A `branch` run completes when its branch is merged in Omni (see `omni-model-builder`); accepting one is a 400.
-- READY_FOR_REVIEW means built, not checked: a dashboard can lack tiles the AI left out. Review before telling the user it is done.
+- READY_FOR_REVIEW means built, not checked: a dashboard can lack tiles the AI left out, and a tile that runs can show a wrong number. Call a dashboard verified only after its values were compared with the source tool's ([references/checking-values.md](references/checking-values.md)); otherwise report it as not verified.
 - Security: the run's report lists any source security rules, and an admin should review access in Omni after every import.
 - Export files hold the customer's data model and can hold data rows. Upload them only to the Omni instance the user named, and do not paste their contents elsewhere.
 
@@ -155,13 +155,13 @@ Poll every 30 seconds; a run takes minutes. Stop at `READY_FOR_REVIEW`, `COMPLET
 
 ### 8. Review
 
-A run in `READY_FOR_REVIEW` built something; it has not been checked. Before recommending a decision:
+A run in `READY_FOR_REVIEW` built something; it has not been checked. Before recommending a decision, do these steps; steps 2 and 5 follow [references/checking-values.md](references/checking-values.md):
 
 1. Read `fidelity`: report the `dropped` and `approximated` counts and the `blocker` and `warning` rows. A content import with no mapping has a `mapping` row saying the names were not mapped.
-2. For each entry in `documents[]`, report its `url`, or its `error` if it was skipped. Compare the count of built tiles with `dashboards[].tiles` from the parse, which also counts text tiles.
+2. For each entry in `documents[]`, report its `url`, or its `error` if it was skipped. Account for every source tile and filter by title, not by count (`dashboards[].tiles` from the parse also counts text tiles).
 3. Read each dashboard's tiles. A `branch` run builds its dashboards as drafts bound to the branch: until the branch is merged, the published document is an empty placeholder, so `GET /api/v1/documents/{identifier}` and its `/queries` show one blank query. List the draft with `GET /api/v1/documents/{identifier}/drafts`, then read it by its draft `identifier` (`omni-content-builder` → *branch-bound drafts*).
 4. Run each headline tile's query with its saved filters (`omni-query`), setting `modelId` to the draft's `workbookModelId`. A tile that returns zero or no rows is a finding: rerun it with one filter at a time, and compare the filter's values with the values in the column. Filter values are carried over as the export wrote them, so a filter that matched nothing in the source tool (`United States` where the column holds `USA`) matches nothing in Omni; check the export before reporting it as an import fault.
-5. Compare a headline number against the source tool's value when the user can supply it.
+5. Compare values with the source tool's, in each filter state, and report each dashboard as `verified`, `not verified` or `differs`.
 6. For a `branch` run, review the model change on `branchName` with `omni-model-explorer`.
 
 ### 9. Decide

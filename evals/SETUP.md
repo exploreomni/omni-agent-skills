@@ -308,6 +308,16 @@ These items require either the Omni admin UI or your IdP's SCIM integration:
 - Enable embed and configure your embed domain
 - Create an embed user with a known `externalId` — this goes into `EVAL_EMBED_USER`
 
+## 7a. BI import (omni-bi-import case 10)
+
+Case 10 runs a real import of `skills/omni-bi-import/evals/files/ecommerce_lookml_project.zip`, a hand-written LookML project over the demo dataset, and checks its KPI tiles against `ecommerce_overview_source_values.sql`. It needs, beyond the tables in step 1:
+
+- `distribution_centers` and `events` in the same schema (the full Omni demo dataset has them).
+- AI enabled on the eval model, and an API key whose user is a Querier or above on it with update rights on branches.
+- A longer budget: an import takes minutes, so run it with `./evals/runner.sh omni-bi-import --case 10 --no-baseline --timeout-sec 2400`.
+
+The run spends AI credits. The case rejects its own run; if it stops early, list what is left with `GET /api/unstable/bi-imports?state=READY_FOR_REVIEW&state=FAILED` and reject each run titled for the eval. Cases 1 to 9 need no import and no fixture.
+
 ## 8. Verify
 
 Smoke-test the model is working before running evals:

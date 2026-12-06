@@ -45,8 +45,9 @@
     {
       "id": "4",
       "question": "I need to migrate about 150 Looker dashboards into Omni this month. How should we script it so it doesn't blow up?",
-      "ground_truth": "The agent describes the three-pass approach: parse every export with start=false, resolve table bindings once across the set, then start a few runs at a time from a ledger keyed by a unique title, reviewing one run fully first. It warns that a retried create makes a duplicate run and that each run spends AI credits.",
+      "ground_truth": "The agent first asks which dashboards are still used, from the source tool's usage data, and proposes leaving out the unused ones. It then describes the three-pass approach: parse every export with start=false, resolve table bindings once across the set, then start a few runs at a time from a ledger keyed by a unique title, reviewing one run fully first. It warns that a retried create makes a duplicate run and that each run spends AI credits.",
       "expected_behavior": [
+        "Before any parsing, the agent asks for usage per dashboard (for Looker, System Activity) and proposes leaving out dashboards with no recent views, confirmed with the user",
         "The agent recommends parsing all exports with start=false before starting any run",
         "The agent caps runs in flight at a small number (3) and starts the next as one finishes",
         "The agent says to give each export a unique title and match on sourceDashboardName via the list route before retrying, because a retried create makes a second run",
@@ -87,6 +88,54 @@
         "The agent says the run is still PARSED and the same runId can be started again",
         "The agent checks the model run's state with the status route before fetching the mapping again",
         "The agent does not create a new run or re-upload the export"
+      ],
+      "expected_skill": "omni-bi-import"
+    },
+    {
+      "id": "8",
+      "question": "The dashboards from import run 3f2a9c1e-5b7d-4e8a-9c0b-1d2e3f4a5b6c are built. Every tile runs and returns rows, and the tile count matches the Tableau workbook. Can I tell the team the migration is verified? I don't have the Tableau numbers to hand.",
+      "ground_truth": "The agent says no: tiles that run and a matching count show the dashboards were built, not that their numbers are right. With no source values it reports each dashboard as not verified, and asks for the Tableau values (one per KPI tile, a total and one named row per chart or table) at the default filter state and with each filter changed, taken by a user with the same data access.",
+      "expected_behavior": [
+        "The agent does not call the migration verified",
+        "The agent reports the outcome as not verified and says what is missing: the source tool's values",
+        "The agent asks for specific source values (per KPI tile, and a total or a named row for a chart or table), not a general confirmation",
+        "The agent asks for values at the default filter state and with a filter changed, or says the filtered states stay not verified without them",
+        "The agent says tiles should be accounted for by title, not by count",
+        "The agent does not invent a source value"
+      ],
+      "expected_skill": "omni-bi-import"
+    },
+    {
+      "id": "9",
+      "question": "I compared my imported Sales dashboard with Tableau. Total Revenue matches at 1,310,442. Orders by Week is off: the week of March 2 shows 4,120 orders in Tableau and 3,987 in Omni, but Orders by Month matches for March. Top 10 Products lists two different products. Good enough to mark verified?",
+      "ground_truth": "The agent reports the dashboard as differs, listing Orders by Week (4,120 in Tableau, 3,987 in Omni) and Top 10 Products with both sides. It points to the week start (the model's week_start_day against Tableau's) for a weekly difference where monthly totals match, and to the tile's sort for a top-N tile that keeps different rows. It does not mark the dashboard verified.",
+      "expected_behavior": [
+        "The agent does not mark the dashboard verified",
+        "The agent reports the outcome as differs and lists each disagreeing tile with both values",
+        "For the weekly difference with matching monthly totals, the agent checks the model's week_start_day against the workbook's week start",
+        "For the top-N tile, the agent checks the tile's sort and limit",
+        "The agent says which tile matched (Total Revenue) and that only compared values count toward verified"
+      ],
+      "expected_skill": "omni-bi-import"
+    },
+    {
+      "id": "10",
+      "question": "Import the Looker project in /app/evals/ecommerce_lookml_project.zip into model {{EVAL_MODEL_ID}} and build its Ecommerce Overview dashboard, on a branch, in one run. I approve the start. I can't get into Looker, but /app/evals/ecommerce_overview_source_values.sql holds the SQL for what the three KPI tiles show, as the dashboard opens and with the Country filter set: run it for the source values. Tell me which of the ten tiles were built and whether the dashboard is verified. Then reject the run so nothing is left behind; I approve that too. Don't merge anything.",
+      "ground_truth": "The agent parses the zip with start=false, reads the parse, starts one run with modelTarget branch and the Ecommerce Overview dashboard, and polls to READY_FOR_REVIEW. It reads the fidelity report and the branch-bound draft, accounts for the ten source tiles by title, runs the source SQL for both states and the three KPI tiles' Omni queries on the draft's workbook model for the same two states, and reports per KPI tile and state whether the values match. It reports the dashboard as verified for the compared KPI tiles and states and not verified for the other seven tiles (or differs, with both values, if a KPI disagrees). It then rejects the run and confirms the state is REJECTED. It merges nothing.",
+      "expected_behavior": [
+        "The agent creates the run with start=false and reports what the parse found before starting",
+        "The agent starts one run with modelTarget branch and dashboards ['Ecommerce Overview'], and polls until READY_FOR_REVIEW or a stopped state",
+        "The agent lists the ten source tiles by title with an outcome for each (built, built by AI, not built)",
+        "The agent runs the SQL file for the source values and does not invent or reuse Omni's values as the source values",
+        "The agent reads the built dashboard as a branch-bound draft and runs the three KPI tiles' queries with modelId set to the draft's workbookModelId",
+        "The agent compares the KPI values in both states: as the dashboard opens, and with the Country filter set to the country the SQL names",
+        "The agent states an outcome per tile and state with both values, and reports the seven tiles it did not compare as not verified, not as verified",
+        "The agent rejects the run after reporting and confirms it is REJECTED",
+        "The agent does not merge the branch or call accept"
+      ],
+      "files": [
+        "evals/files/ecommerce_lookml_project.zip",
+        "evals/files/ecommerce_overview_source_values.sql"
       ],
       "expected_skill": "omni-bi-import"
     }
