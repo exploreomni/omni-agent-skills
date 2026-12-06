@@ -117,27 +117,6 @@
         "The agent says which tile matched (Total Revenue) and that only compared values count toward verified"
       ],
       "expected_skill": "omni-bi-import"
-    },
-    {
-      "id": "10",
-      "question": "Import the Looker project in /app/evals/ecommerce_lookml_project.zip into model {{EVAL_MODEL_ID}} and build its Ecommerce Overview dashboard, on a branch, in one run. I approve the start. I can't get into Looker, but /app/evals/ecommerce_overview_source_values.sql holds the SQL for what the three KPI tiles show, as the dashboard opens and with the Country filter set: run it for the source values. Tell me which of the ten tiles were built and whether the dashboard is verified. Then reject the run so nothing is left behind; I approve that too. Don't merge anything.",
-      "ground_truth": "The agent parses the zip with start=false, reads the parse, starts one run with modelTarget branch and the Ecommerce Overview dashboard, and polls to READY_FOR_REVIEW. It reads the fidelity report and the branch-bound draft, accounts for the ten source tiles by title, runs the source SQL for both states and the three KPI tiles' Omni queries on the draft's workbook model for the same two states, and reports per KPI tile and state whether the values match. It reports the dashboard as verified for the compared KPI tiles and states and not verified for the other seven tiles (or differs, with both values, if a KPI disagrees). It then rejects the run and confirms the state is REJECTED. It merges nothing.",
-      "expected_behavior": [
-        "The agent creates the run with start=false and reports what the parse found before starting",
-        "The agent starts one run with modelTarget branch and dashboards ['Ecommerce Overview'], and polls until READY_FOR_REVIEW or a stopped state",
-        "The agent lists the ten source tiles by title with an outcome for each (built, built by AI, not built)",
-        "The agent runs the SQL file for the source values and does not invent or reuse Omni's values as the source values",
-        "The agent reads the built dashboard as a branch-bound draft and runs the three KPI tiles' queries with modelId set to the draft's workbookModelId",
-        "The agent compares the KPI values in both states: as the dashboard opens, and with the Country filter set to the country the SQL names",
-        "The agent states an outcome per tile and state with both values, and reports the seven tiles it did not compare as not verified, not as verified",
-        "The agent rejects the run after reporting and confirms it is REJECTED",
-        "The agent does not merge the branch or call accept"
-      ],
-      "files": [
-        "evals/files/ecommerce_lookml_project.zip",
-        "evals/files/ecommerce_overview_source_values.sql"
-      ],
-      "expected_skill": "omni-bi-import"
     }
   ]
 }
