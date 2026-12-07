@@ -27,7 +27,7 @@ omni documents v2-patch-draft <identifier> --body '{
 # → response includes draftIdentifier
 ```
 
-> **Put `branchId` inside the body.** The CLI rejects `--branch-id` combined with `--body`; `--branch-id` works only when there is no `--body`. `branchId` is accepted only by `v2-patch-draft`, the call that creates the draft. `v2-patch-draft-by-identifier` rejects it, so a draft's branch is fixed when the draft is created.
+> **Pass `branchId` by whichever shape is handier.** On CLI ≥ 1.8.0 `--branch-id` and a `branchId` inside `--body` can sit together — the flag is merged in and wins. On older CLIs the combination is rejected; `--branch-id` alone (no body) works then. Either way, `branchId` is accepted only by `v2-patch-draft`, the call that creates the draft. `v2-patch-draft-by-identifier` rejects it, so a draft's branch is fixed when the draft is created.
 
 ### Verify the binding — always
 

@@ -11,6 +11,7 @@ The `omni documents v2-*` commands are the **only** surface for creating, readin
 - [Tile (queryPresentation) shape](#tile-querypresentation-shape)
 - [Apps (alpha, CLI ≥ 1.4.0)](#apps-alpha-cli--140)
 - [CSV tables and input columns (CLI ≥ 1.7.0)](#csv-tables-and-input-columns-cli--170)
+- [Dashboard presets (CLI ≥ 1.8.0)](#dashboard-presets-cli--180)
 - [Behaviors to design around](#behaviors-to-design-around)
 - [Running queries to verify tiles](#running-queries-to-verify-tiles)
 - [Branch-bound drafts](#branch-bound-drafts)
@@ -52,7 +53,8 @@ The `omni documents v2-*` commands are the **only** surface for creating, readin
 | Bind a tile to a query model, or unbind it | `documents v2-bind-query-model` / `v2-unbind-query-model` on a draft (CLI ≥ 1.1.2); see [references/documents-v2.md](documents-v2.md) |
 | Add a CSV table or an editable input column | `documents v2-create-csv-table` / `v2-create-input-column` on a draft (CLI ≥ 1.7.0) |
 | Publish a draft | `documents v2-publish-draft` |
-| Read or edit an **app** (HTML instead of a dashboard) | `documents get-app` / `put-app` / `patch-app` / `remove-app` (+ the draft and auto-draft forms) — alpha, CLI ≥ 1.4.0; see [references/documents-v2.md](documents-v2.md) |
+| Read or edit an **app** (HTML instead of a dashboard) | `documents get-app` / `put-app` / `patch-app` / `remove-app` (+ the draft and auto-draft forms) — alpha, CLI ≥ 1.4.0; fetch the runtime reference first with `apps runtime` (CLI ≥ 1.8.0); see [Apps](#apps-alpha-cli--140) |
+| Manage dashboard presets (saved filter/control values) | `documents v2-*-preset*` (CLI ≥ 1.8.0); see [Dashboard presets](#dashboard-presets-cli--180) |
 
 A handful of **document-management** operations have no v2 form — they aren't alternatives to the v2 build path, just the only command for that job: `documents list` / `list-drafts` (find documents and drafts), `documents discard-draft` (abandon a draft), `documents delete` / `move` / `duplicate` (lifecycle), `documents get-queries` (extract a tile's runnable query for validation), `dashboards download` / `download-status`, `documents upgrade-layout` (move a classic-layout dashboard to the advanced layout; it publishes, so confirm first), and `models yaml-create` / `validate` (model writes).
 
@@ -161,9 +163,11 @@ An **app** is HTML content in place of a dashboard. A document carries at most o
 | `remove-app <identifier> <draftIdentifier>` | Drop the app, leaving a workbook-only document |
 | `put-app-auto-draft` / `patch-app-auto-draft` `<identifier>` | The same two writes, creating-or-reusing the main draft in one call |
 
-- Create an app document with `omni documents v2-create <SHARED_MODEL_ID> "My App" --body '{"app": {"html": "…"}}'` — `model-id` and `name` are still required, and the `app` slice is mutually exclusive with `containers`, `controls`, and `settings`. Creation is gated on the org app toggle, and a user-scoped key needs the role's `allowCreateApps` on the model (or on its parent SHARED model) — otherwise a bare 403.
+- **Before writing or editing app HTML, fetch the runtime reference** with `omni apps runtime` (CLI ≥ 1.8.0) — the `window.omni` SDK types, the capability sections your org's apps may use, and the org's app policy (safe-domain and navigation allowlists). Narrow it with `--sections core,drill,custom-vis,…` for a focused read; an empty `--sections=` returns just the index (enabled section ids and the policy, no reference text).
+- Create an app document with `omni documents v2-create <SHARED_MODEL_ID> "My App" --app-html @app.html` (CLI ≥ 1.8.0; shorthand for the `app` slice, add `--app-settings @settings.json` to set the sandbox). The equivalent body is `--body '{"app":{"html":"…","settings":{…}}}'`. `model-id` and `name` are still required, and the `app` slice is mutually exclusive with `containers`, `controls`, and `settings`. Creation is gated on the org app toggle, and a user-scoped key needs the role's `allowCreateApps` on the model (or on its parent SHARED model) — otherwise a bare 403.
 - Writes are draft-only and never auto-publish. `v2-publish-draft` publishes the **main** draft only, so an app written to a branch-bound draft goes live through the branch merge instead (see [branch-bound-drafts.md](branch-bound-drafts.md)).
 - `PUT` creates the app; `PATCH` never does. The two PATCH variants differ on what they check: `patch-app` 409s against a draft with no app, while `patch-app-auto-draft` 409s when the **document has no published app** — so the create-then-edit-before-first-publish path must use `patch-app`, not the auto-draft form.
+- **Shorthand flags for HTML, edits, and settings** (CLI ≥ 1.8.0, on every app write): `--html`, `--html-edits`, `--settings` (plus `--app-html` / `--app-settings` on `v2-create`). Each accepts `@path` to read from a file and `@-` from stdin, so you never shell-escape HTML or JS into a JSON string. Combining them with `--body` is allowed — the flag wins over the same field in the body. Example: `omni documents put-app-auto-draft <id> --html @app.html --settings @settings.json`.
 - `PUT` is last-write-wins with no version precondition. `PATCH`'s `htmlEdits` are all-or-nothing and content-addressed: an edit matching zero times, or more than once without `replaceAll`, rejects the whole request. That catches a **stale read**, not a concurrent writer — serialize writes to one app when it matters.
 - **Writes never reject on host policy.** An external `<script src>` / `<link rel="stylesheet">` host outside the org's app policy comes back as a non-blocking `warnings` entry on an otherwise-200 response, and the render-time CSP leaves it inert until an admin allows the host — so a CDN-loading app can "succeed" and render blank. The same array warns when `settings.allowDefaultMapProviders` is on but the org's app policy turns map providers off: the setting saves, and no map tile loads until an admin turns providers back on. Read `warnings` before reporting success.
 - HTML is capped at **2 MiB** on write; apps saved before the cap can read back larger and then fail on the way back in.
@@ -179,9 +183,32 @@ Both write to the connection's **upload schema** and add to the document's own w
 - **`v2-create-input-column`** adds an empty, editable column to tile `<queryKey>`, stored in the view `input_<columnName>` and shown on the tile as the response's `fieldName`. The tile must be a field-based query with fields selected; `sql`, `csv`, blank, linked and foreign tabs are refused. `columnName` is normalised (`"Review Status"` → `review_status`). Values are keyed on `keyColumnFieldNames`, which must be fields the tile already selects. You can only omit it when the tile selects the whole primary key of its views; otherwise it's a 400 that tells you to pick an id field. If no field clearly identifies a row, ask the user which one does.
 - **`editMode`** defaults to `draft` (editable while building, read-only once published) except on an app's draft, where it defaults to `published`. `published` lets **anyone who can view the published document, embed users included, write values into the warehouse**, and it's required for an app's `omni.query(name).inputColumn(col).upsert(rows)`. Confirm with the user before creating a `published` column (including omitting `editMode` on an app draft). `auditMetadata: true` also writes editors' email addresses into the warehouse, so leave it off unless asked.
 
+## Dashboard presets (CLI ≥ 1.8.0)
+
+A **preset** is a saved set of a dashboard's filter and control values a viewer can snap to — either personal (only the creator sees it) or shared (visible to everyone in the creator's scope). Presets don't change the published document; they live alongside it, and reads and writes are **per-caller** (a PAT or org key with `userId` acts as that member). An organization key with no `userId` can read every preset — including others' personal ones — and cannot write at all.
+
+| Command | Purpose |
+|---|---|
+| `v2-list-presets <identifier>` | List presets the caller can see; filter with `--scope all|personal|shared`, `--include-values true` for the saved values |
+| `v2-get-preset <identifier> <presetId>` | Read one preset, with its values and a `missing` list of filter/control ids the dashboard no longer has |
+| `v2-create-preset <identifier>` | Create a personal preset (share it afterwards with `v2-update-preset`); needs `name` + at least one value under `values` |
+| `v2-update-preset <identifier> <presetId>` | Rename, replace `values`, or change sharing — each write is recorded in the history |
+| `v2-delete-preset <identifier> <presetId>` | Delete the preset; history remains and `v2-list-preset-history` still reads it |
+| `v2-list-preset-history <identifier> <presetId>` | Every change, newest first; a shared preset's personal past stays with its creator |
+| `v2-move-presets <identifier>` | Move **every** preset (and member defaults) from this dashboard to another; filter/control ids the target lacks go into each preset's `missing` — `dryRun: true` first |
+| `v2-get-preset-defaults <identifier>` | The member's own default preset and which preset the dashboard opens with for them |
+| `v2-update-preset-defaults <identifier>` | Set or clear the member's own default preset — leaves the preset and its history unchanged |
+
+Rules worth knowing before writing:
+
+- **Caps enforced per scope**: 50 presets per scope (personal or shared) and names unique per scope. A scope over the limit after a `v2-move-presets` accepts no new presets until it's back under.
+- **`values` are keyed by the dashboard's live filter and control ids.** `controls` carries full filter values; `crossFilters` is keyed by field name, `dynamicFilters` by the viewer-added filter's id. A write needs at least one value. Filter query flags (`ignore_if_unjoinable`, …) follow the dashboard; a write drops them.
+- **Embed members' presets are scoped to the embed entity.** An organization key can't act as an embed user through `userId`; the user needs a live embed session.
+- **`v2-move-presets` is all-or-nothing** and preserves ids, creators, dates, sharing, history, and member defaults. Use `controlMap` to rename ids on the way; run with `dryRun: true` first to see what the target is missing.
+
 ## Behaviors to design around
 
-- **`--body` can't be combined with shorthand flags** (`--name`, `--summary`, `--branch-id`, positional arguments, …); the CLI exits with an error. Put those fields in the JSON body of every create and patch; use flags without `--body` only when the flags are the whole request.
+- **`--body` and a command's promoted field flags merge; the flags win on conflict** (CLI ≥ 1.8.0). `--name`, `--summary`, `--branch-id`, `--html`, `--html-edits`, `--settings`, `--app-html`, `--app-settings`, and the command's positional shorthand args can all sit alongside `--body` — the flag/arg value replaces the same field in the body. A flag the command doesn't define is still rejected as `unknown flag`. On older CLIs this combination exited with an error; feature-detect from `--help` if you need to support both.
 - **The workbook model ID changes with every draft and publish** — each draft copies the workbook model (extensions included), and publishing switches the document to that copy. Don't cache a workbook model ID; read `workbookModelId` from `v2-get-draft` (or `omni documents list-drafts <identifier>`) each time you need it.
 - **Boolean filters may be silently dropped** when a `pivots` array is present. If boolean filters aren't applying, remove the pivot and test again.
 
@@ -241,7 +268,7 @@ omni query run --body '{"query": { … same query object … }}'   # NOTE: wrapp
 
 ## Branch-bound drafts
 
-To bind a draft to a model branch, put `branchId` **in the `v2-patch-draft` body**. `--branch-id` can't be combined with `--body`; `--branch-id` alone (no body) works. Full flow, including publishing via branch merge: [branch-bound-drafts.md](branch-bound-drafts.md).
+To bind a draft to a model branch, pass `branchId` to `v2-patch-draft` — either in the `--body` or as `--branch-id` (CLI ≥ 1.8.0 merges the flag into the body and wins on conflict; earlier CLIs reject the combination). `branchId` is accepted only by `v2-patch-draft`, the call that creates the draft; `v2-patch-draft-by-identifier` rejects it. Full flow, including publishing via branch merge: [branch-bound-drafts.md](branch-bound-drafts.md).
 
 ## Error map
 

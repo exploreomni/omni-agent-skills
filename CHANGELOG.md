@@ -6,6 +6,20 @@ Changelog tracking begins with the next release. Historical releases are not bac
 
 Since 1.11.0 both plugins share one version, held in `versions.json` and stamped into the manifests by CI. Entries below 1.11.0 use the older scheme, where the heading number belonged to whichever plugin that release was for — which is why those version numbers do not read in order.
 
+## [1.28.0] - 2026-12-07
+
+### omni-analytics
+
+_Summary: synced skills with CLI 1.8.0. Covers the new `--body` + promoted-flag merging, the `omni apps runtime` SDK reference, `--html` / `--settings` / `--html-edits` / `--app-html` shorthands for app writes, and dashboard presets._
+
+**Changed**
+- **`omni-content-builder` — *Known Issues*, *Behaviors to design around*, *Branch-bound drafts*, and `evals.json` rubric 10.** `--body` now merges with a command's promoted field flags and positional shorthand args (CLI ≥ 1.8.0); the flags/args win over the same field in the body. Rewrites the previous "CLI rejects `--body` combined with shorthand flags" note, which was the right behavior up to CLI 1.7.0.
+- **`omni-content-builder` — *Apps* (new) and *documents-v2.md* Apps section.** Fetch the app runtime reference with `omni apps runtime` (CLI ≥ 1.8.0; `--sections core,drill,…` narrows it, `--sections=` is an index), replacing the raw `GET /api/v1/apps/runtime` instruction. Writes take `--html`, `--html-edits`, `--settings` (and `--app-html` / `--app-settings` on `v2-create`) with `@path` to read from a file and `@-` from stdin, so HTML and JS never go through JSON escaping.
+- **`omni-api-conventions` rule — *Command Pattern*.** New entry on the `--body` + promoted-flag merge behavior (CLI ≥ 1.8.0), including the `@path` / `@-` file-reading shorthands for large-text flags.
+
+**Added**
+- **`omni-content-builder` — *Dashboard Presets* and *documents-v2.md* Dashboard presets.** The `documents v2-*-preset*` commands (CLI ≥ 1.8.0) for per-caller saved filter/control values: the sharing modes, 50-per-scope cap, `values` keyed by live filter/control ids, the `missing` list when ids don't align, and that an org key without `userId` reads every preset but cannot write. Also notes `v2-move-presets`' all-or-nothing semantics and `dryRun: true` first.
+
 ## [1.27.0] - 2026-11-30
 
 ### omni-analytics
