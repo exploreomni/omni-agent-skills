@@ -30,6 +30,10 @@ omni dashboards download <dashboardId> --body '{ "format": "png", "queryIdentifi
 
 Format matrix: **pdf / png / xlsx / csv / json** — `json` is **single-tile only** (requires `queryIdentifierMapKey`), and for a full dashboard `csv` returns a **ZIP of one CSV per tile**. `pdf`/`png` give the image; `csv`/`xlsx`/`json` give the tile's data. For the authoritative `paperFormat` values and the full PDF/PNG + data option set (`paperOrientation`, `hideTitle`, `showFilters`, formatting/row-limit flags, `filename`, `filterConfig`, …), run **`omni dashboards download --schema`** — don't rely on this list staying exhaustive.
 
+## Hidden columns
+
+A `csv` or `xlsx` download includes the columns a table tile hides. `"hideHiddenFields": true` in the body leaves out those hidden with `fieldVisibility` in the tile's own inner config ([visConfig.md](visConfig.md#hiding-a-column)).
+
 ## Multi-page dashboards
 
 Without a selection, pdf and png render the first page. On an advanced-layout dashboard, `containerPages` takes page `instanceKey`s (from `v2-get` → `containers`) to choose pages, and `elements` (png only) captures listed tiles as their own pngs. Neither combines with `queryIdentifierMapKey`. Options: `omni dashboards download --schema`.
