@@ -341,7 +341,7 @@ Add more entries to `series` (in `visConfig.visConfig.config`) and include them 
 
 ### Table (Safe Default)
 
-The simplest and most reliable tile. Use when unsure about chart config. Set `prefersChart: false` on the tile; the inner `config` is an empty object.
+The simplest and most reliable tile. Use when unsure about chart config. Set `prefersChart: false` on the tile; the inner `config` is an empty object. What that `config` can carry, hidden columns included: [visConfig.md](visConfig.md#table-display--conditional-formatting).
 
 ```json
 "visConfig": {

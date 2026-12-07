@@ -685,7 +685,7 @@ status-by-revenue tables and avoids `userEditedSQL`.
 2. **`calc_name` must be in `query.fields`.** Missing this is the #1 cause of "calc defined but not showing".
 3. **Excel name rules** — no colons (`:`). Otherwise lenient.
 4. **References to unselected fields** — a calc can only reference fields in `query.fields`; select every field it references.
-   On a table tile, hide its column with `fieldVisibility` in the [table's inner config](../../omni-content-builder/references/visConfig.md#table-display--conditional-formatting); a chart tile plots only the fields in `visConfig.fields`.
+   On a table tile, hide its column with `fieldVisibility` ([Hiding a column](../../omni-content-builder/references/visConfig.md#hiding-a-column)); an X/Y chart draws a selected field only when `series` or `foldedFields` names it.
    `allow_refs_to_unselected_fields` is set by the parser on AI SQL-gen calcs, not a knob to author (see the note under step 5 of [Authoring strategy](#6-authoring-strategy)).
 5. **Circular references** — calcs can reference other calcs by `field_name`, but cycles error out.
 6. **Cross-row operators are opaque to drill** — `OMNI_PERCENT_OF_TOTAL`, `OMNI_PERCENT_OF_PREVIOUS`, `OMNI_PERCENT_CHANGE_FROM_PREVIOUS`, `OMNI_RUNNING_TOTAL`, `OMNI_RANK`, `OMNI_OFFSET_*`, `OMNI_PIVOT_OFFSET`, `VLOOKUP`/`XLOOKUP`/`TLOOKUP` skip same-row reference extraction. Set `drill_disabled: true` if you want the drill menu suppressed.
