@@ -1,6 +1,6 @@
 ---
 name: omni-content-builder
-description: Create, update, and manage Omni Analytics documents and dashboards programmatically — document lifecycle, drafts, tiles, visualizations, filters, controls, and layouts — using the Omni CLI. Use this skill whenever someone wants to build a dashboard, create a workbook or document, add tiles or charts, configure dashboard filters or controls, set up a KPI view, lay out or rearrange tiles and pages, edit a dashboard as a draft and publish it, change dashboard settings, rename/move/duplicate/delete a dashboard, modify dashboard-level model customizations like workbook-specific joins or fields, or build and edit an Omni app (custom HTML content in place of a dashboard) — including casual phrasings like "make a dashboard for…", "add a chart to…", or "clean up this dashboard's layout" that don't name the skill. Load it before any document API call, even when a local build script exists. For running a query or pulling metrics use omni-query; for adding a field to the shared model use omni-model-builder.
+description: Create, update, and manage Omni Analytics documents, dashboards, and apps programmatically — document lifecycle, drafts, tiles, visualizations, filters, controls, layouts, and custom HTML apps — using the Omni CLI. Use this skill whenever someone wants to build a dashboard or Omni app, create a workbook or document, write or edit app HTML and settings, add tiles or charts, configure filters or controls, set up a KPI view, lay out tiles and pages, edit as a draft and publish, change settings, rename/move/duplicate/delete content, or modify workbook-level model customizations like local joins or fields — including casual phrasings like "make a dashboard for…", "build an app for…", "add a chart to…", or "clean up this layout" that don't name the skill. Load it before any document or app API call, even when a local build script exists. For running a query or pulling metrics use omni-query; for adding a field to the shared model use omni-model-builder.
 ---
 
 # Omni Content Builder
@@ -62,7 +62,8 @@ omni update check -o json 2>/dev/null || true   # updateAvailable: true? tell th
 ## Commands
 
 ```bash
-omni documents --help              # Document operations (v2-* + lifecycle)
+omni documents --help              # Document operations (v2-* + app commands + lifecycle)
+omni apps --help                   # App runtime reference (window.omni) and app downloads
 omni dashboards --help             # Dashboard downloads
 omni models yaml-create --help     # Writing model YAML
 omni documents v2-create --schema  # Body schema + example (add --depth 1 for an overview, --field PATH to drill in)
@@ -130,6 +131,17 @@ Every build or update must be validated **before publishing**: broken tiles, bad
 4. **Verify the draft before publishing**: read it back with `v2-get-draft`, run each tile's query (`omni documents get-queries` + `omni query run`), and report each tile's status and row count.
 
 What to check in each response, the full viz-spec table, the checklist, and an optional browser check with its own waiting rules: [references/validation-and-testing.md](references/validation-and-testing.md).
+
+## Building and Editing Apps
+
+An app is custom HTML and JavaScript in place of a dashboard, backed by workbook queries (`queryPresentations`) and connected through `window.omni`:
+
+1. Fetch the runtime SDK reference and org policy first: `omni apps runtime --sections ""`, then `--sections core` plus only the capability sections needed (CLI ≥ 1.8.0).
+2. Validate the model and queries (`omni models validate`, `omni query run`); give each `queryPresentations` entry a distinct `name` matching `omni.query(name)` in the HTML.
+3. Write the app with `--app-html @app.html` on `v2-create --body @body.json` (no positional args, no `containers`/`controls`/dashboard `settings`), or draft-first via `containers: null` → `put-app-auto-draft --html @app.html` → `patch-app` → `v2-publish-draft`. Edit existing apps with `patch-app-auto-draft --html-edits @edits.json` or `put-app-auto-draft --html @app.html`, then `v2-publish-draft`.
+4. Check `warnings`, read back the document and app to verify query names and data, optionally PNG-check via `omni apps download`, and share `{OMNI_BASE_URL}/apps/{identifier}`.
+
+Workflow, `window.omni` wiring, CSS variables, and `settings`: [references/apps.md](references/apps.md). Command table, PUT vs PATCH rules, warnings, and the 2 MiB cap: [references/documents-v2.md](references/documents-v2.md#apps-alpha-cli--140).
 
 ## Dashboard Downloads
 

@@ -298,6 +298,33 @@
         "The agent reads the draft back and confirms behaviors.useLayerCompiler is true and foldedFields lists both measures, then publishes and confirms with v2-get"
       ],
       "expected_skill": "omni-content-builder"
+    },
+    {
+      "id": "21",
+      "question": "Build an Omni app called 'Order Pulse' showing total revenue and order count KPIs at the top and a monthly revenue table below, with a button to copy the summary to the clipboard.",
+      "ground_truth": "The agent fetches the app runtime reference and org policy (omni apps runtime) before writing HTML, validates the KPI and monthly revenue queries via omni query run (topic-based, checking cache_metadata.num_rows), and creates an app document with distinctly named queryPresentations (no modelId in tile queries, no containers/controls/dashboard settings) and app HTML plus settings: {allowClipboard: true} (leaving unused capabilities at their locked-down defaults). The HTML waits on omni.ready, addresses queries by their exact queryPresentations names via omni.query(name) and omni.runQueries(omni.queries), reads formattedRows for display, styles with Omni CSS variables (var(--color-*)), handles loading/error/empty states, and never starts query runs inside onData. The agent checks warnings, reads back the document and app (v2-get / get-app) and verifies queries return rows, and shares {OMNI_BASE_URL}/apps/{identifier}.",
+      "expected_behavior": [
+        "The agent fetches the window.omni runtime reference and org policy with omni apps runtime before writing the app HTML",
+        "The agent validates every planned query with omni query run before creating the app and checks cache_metadata.num_rows",
+        "The agent creates an app document with distinctly named queryPresentations (full required collection fields, no modelId, and no containers, controls, or dashboard settings) and passes app HTML via --app-html or the draft put-app flow",
+        "The app HTML waits on omni.ready, calls omni.query(name) with the exact names defined in queryPresentations, renders display values from formattedRows, styles with Omni CSS variables (var(--color-*)), handles loading/error/empty states, and does not trigger query runs or setters inside onData",
+        "The agent enables allowClipboard: true in app settings for the copy button while keeping unused sandbox capabilities disabled",
+        "The agent checks response warnings, reads back the document and app (v2-get and get-app, or draft equivalents before publishing) to confirm query names and settings persisted, verifies the document's queries run, and provides a link in the format {OMNI_BASE_URL}/apps/{identifier}"
+      ],
+      "expected_skill": "omni-content-builder"
+    },
+    {
+      "id": "22",
+      "question": "Create an Omni app called 'Status Explorer' on model {{EVAL_MODEL_ID}} that lets viewers filter order count and revenue by order status and drill into results. Build it on a draft first, verify it, and then publish it.",
+      "ground_truth": "The agent checks omni apps runtime --sections \"\" and fetches core plus the drill section, validates the query with omni query run, creates a workbook-only document (containers: null with named queryPresentations), writes the app onto a draft with put-app-auto-draft (or put-app), checks response warnings, reads back the draft document and app (v2-get-draft / get-main-draft-app or get-draft-app) to confirm query wiring and data, publishes with v2-publish-draft, and shares {OMNI_BASE_URL}/apps/{identifier}. The app HTML wires status filtering with omni.query(name).setFilter (never inside onData) and feature-detects drill before calling it.",
+      "expected_behavior": [
+        "The agent fetches omni apps runtime including the core and drill sections (and org policy) before writing the HTML",
+        "The agent validates the underlying query with omni query run before creating the document",
+        "The agent creates a workbook-only document (containers: null) and writes the app on a draft (put-app-auto-draft or put-app) rather than publishing the app in a single create call; any follow-up HTML edit before first publish uses patch-app (not patch-app-auto-draft, which 409s before first publish)",
+        "The app HTML wires interactive status filtering via omni.query(name).setFilter / removeFilter (never inside an onData callback) and feature-detects drill on the query handle",
+        "The agent checks warnings, reads back the draft app and queries before publishing with v2-publish-draft, and returns the link in the format {OMNI_BASE_URL}/apps/{identifier}"
+      ],
+      "expected_skill": "omni-content-builder"
     }
   ]
 }
