@@ -8,6 +8,8 @@ Placement follows intended availability and resolved join context, not field nam
 
 Use the global view file when the field is universally meaningful and its dependency resolves the same way in every topic that exposes the host view. Validation already checks every one of those topics (the `field_broken_in_topic` issue above names the field and the topic), so validate the branch rather than inspecting each topic by hand. A field that resolves through a different join in some topic (an alias, or another path) is not an error, so validation won't show it: when the host view's topics join the dependency differently, compare those topics' `get-topic` `join_via_map`. Topics without explicit joins may inherit a global relationship; topics with explicit joins may exclude it.
 
+Joining a view brings every field it has. A topic that joins a fact view only to reach another view through it (a date spine on the fact's date key, for example) gets a `field_broken_in_topic` for each fact field whose `sql` references a view the topic doesn't join. Join the view you need directly, with a topic-scoped relationship from a view the topic already has.
+
 ## Topic-Scoped Relationships
 
 > Before defining, check the global relationships file for a join between the same two views in either direction. Same `on_sql` → redundant, use `joins:` only. Different `on_sql` → default to the extended views pattern below rather than a silent override. Confirm intent with the modeler.
@@ -35,7 +37,7 @@ joins:
 
 When the same table needs multiple joins (e.g., `users` as buyer and seller), use the extended views pattern — not `join_to_view_as`. Two variants:
 
-Variant 1 — Global (reusable): Create a standalone `.view` file with `extends:`, a role-descriptive name, and a `description:`. Define the relationship globally — any topic can then join it like any other view.
+Variant 1 — Global (reusable): Create a standalone `.view` file with `extends:`, a role-descriptive name, and a `description:`. `extends:` brings the base view's schema, table and fields, so the file needs only what differs, such as `label`, `folder`, or `hidden: true` for a view that only serves joins; a folder in its path changes its name ([File names](editing-existing-files.md#file-names)). Define the relationship globally — any topic can then join it like any other view.
 
 Variant 2 — Topic-scoped (inline): Define the alias in the topic's `views:` block with its relationship in the same file. Use when the alias is not generally applicable in other topics.
 

@@ -10,10 +10,15 @@ The rule is in `SKILL.md` Step 1: read the whole file with `--mode combined`, ch
 - Send the whole file. A partial file in `combined` mode marks every field you left out `ignored: true`. In `extension` mode a partial file replaces the layer's copy, so earlier changes in that file are lost, and an inherited field you leave out is kept, not removed.
 - Read it back both ways: `--mode extension` for what the layer stores (only your change), `--mode combined` for what the model resolves to.
 - Primary keys in an extension read: when a layer sets `primary_key: true` on a dimension it inherits, `--mode extension` shows it as a view-level `custom_compound_primary_key_sql: [ "${view.field}" ]`. It is the same key; `--mode combined` shows `primary_key: true`, and that is the read to edit from.
+- Omni reformats a file when it stores it: lines longer than about 80 characters are folded, and lists are written in flow form (`[ a, b ]`). Make each edit on a fresh read; a find-and-replace against text you sent earlier can miss.
 
 ## File names
 
 `fileName` is the file's exact path (not a regex, unlike on read) — reuse the full-path key verbatim, folder prefix included (e.g. `MARTS/fct_ai_events.view`); a non-matching name doesn't error, it silently creates a duplicate at that path (`success: true`). (Schema base columns live in the schema layer, so they're unaffected.) To inspect a branch's files: [model-layers.md](model-layers.md#inspecting-a-branch).
+
+New files:
+- A topic is stored under its [`group_label`](https://docs.omni.co/modeling/topics/parameters/group-label.md) folder: `Revenue.topic` with `group_label: Finance` becomes `Finance/Revenue.topic`, and later writes use that key.
+- A folder in a new view's `fileName` becomes part of its name: `Roles/sellers.view` is referenced as `roles__sellers`. To keep the name `sellers` and still file it in a folder, write `sellers.view` and set [`folder`](https://docs.omni.co/modeling/views/parameters/folder.md) in the file.
 
 ## Inherited `sql:` query views
 
@@ -70,6 +75,20 @@ Tested on a dbt-defined measure with a model-layer override (`sql` and `label`):
 ## Hub-and-spoke setups
 
 In a hub-and-spoke setup (shared extensions, models that `extends` another), write to the shared model ID you were given. Whether it's the hub, a shared extension, or a model that extends another, that model (through a branch of it) is where the change goes. Don't move a change to the hub or to another extension because it seems to belong there; say so if it does, and still write where you were pointed unless told otherwise.
+
+Each spoke validates the hub's views, relationships and topics against its own connection, so a hub change can break a spoke whose database lacks a table. Validate every spoke that extends the hub before the hub change merges:
+
+1. Create the branch on the hub. Branches with the same name across the org's models form one org-wide branch, and the `create-branch` response carries its `model.orgBranchId`.
+2. Pass that id as each spoke's branch id: `omni models validate <spokeId> --branch-id <orgBranchId>`, or `branchId` in `omni query run`. This works for a spoke with no branch of its own.
+
+- A relationship in the hub's `relationships` file whose view a spoke lacks is a blocking `no_such_view_in_relationship` in that spoke, and it stops validation of every other object there. Put a join that only one topic uses in that topic's `relationships:`.
+- A hub topic whose `base_view` a spoke lacks is a blocking `topic_base_view_not_found` there. A joined view the spoke lacks is a warning, and the topic leaves it out.
+- A hub layer on a schema view, even `primary_key: true` alone, makes the hub define that view, so a spoke without the table gets a blocking `table_not_found`.
+- For a spoke without those tables, list the views in [`ignored_views`](https://docs.omni.co/modeling/models/ignored-views.md) in that spoke's `model` file, by reference name (`*` matches the rest of a name). That hides the views and every topic based on them in that spoke.
+- Removing an `ignored_views` pattern brings back the views, their generated relationships and any topic based on them; validate again.
+- A table name with no database or schema in a field's SQL, such as a `WHERE id IN (SELECT user_id FROM order_items)` subquery, resolves on the connection of the model running the query, so a hub field reads each spoke's own table.
+- On a spoke's branch, `--mode extension` shows only the branch's change over the spoke's main layer: a topic as `added_joins` and `removed_joins`, an unchanged `relationships` file as `[]`.
+- To change a topic layer the spoke already has, start from the main layer's read (the same read without `--branch-id`), make the change, and write the whole layer on the branch with `"mode": "extension"`. The branch then stores every join you sent, and they read back under `added_joins`.
 
 ## Branches of a shared extension
 
