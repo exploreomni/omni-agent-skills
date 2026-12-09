@@ -185,6 +185,7 @@ measures:
 ## Field ref injection
 
 When a calc's `expr` references a field not already in `fields[]` — e.g. ROUND referencing `total_revenue` that was the only non-invented field and got elided, or DATEDIFF referencing `created_at` at a different timeframe granularity than what appears in `fields[]` — the missing ref is injected ahead of the calc. This may introduce an extra column in the output but is otherwise correct.
+To hide that column on a tile, see rule 4 of [Validation rules and gotchas](table-calculations.md#5-validation-rules-and-gotchas).
 
 ## Topic security
 

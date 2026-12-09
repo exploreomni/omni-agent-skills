@@ -6,6 +6,24 @@ Changelog tracking begins with the next release. Historical releases are not bac
 
 Since 1.11.0 both plugins share one version, held in `versions.json` and stamped into the manifests by CI. Entries below 1.11.0 use the older scheme, where the heading number belonged to whichever plugin that release was for — which is why those version numbers do not read in order.
 
+## [1.28.1] - 2026-12-09
+
+### omni-analytics
+
+_Summary: `omni-content-builder` documents table paging, hiding a table column, conditional-format rule types, `#` in markdown labels, where a tile's table formatting goes, and the "is from another query" filter. `omni-query` sends `rewriteSql: false` with every raw SQL query._
+
+**Added**
+- **`omni-content-builder` — *Paging a table*.** `enablePagination: true` lets viewers page through a table, `limit` rows per page.
+- **`omni-content-builder` — *Hiding a column*.** `fieldVisibility` hides a table column; a `csv` or `xlsx` download keeps it unless `hideHiddenFields: true`.
+- **`omni-content-builder` — *Filter a tab by another tab's results*.** The `type: "query"` filter keeps the source tab's limit unless `disregard_limit: true`.
+
+**Fixed**
+- **`omni-content-builder` — *Table display & conditional formatting*.** Lists every valid `rule.type`. The API stores an unknown type with no error, and that rule never matches.
+- **`omni-content-builder` — *Text & AI tile config*.** A label starting with `#` renders as a heading; start it with `＃` (U+FF03) to show the sign.
+- **`omni-content-builder` — *resultConfig*; `omni-query` — *Validation rules and gotchas*.** `resultConfig` stores the workbook's Results table settings, which a table tile uses only when it has no table config of its own; an X/Y chart draws only the fields in `series`.
+- **`omni-query` — *Deploying filters in a document*.** An inline `view_query` keeps its `limit`; removed `by_query`, which Omni doesn't store.
+- **`omni-query` — *Running Raw SQL*.** Send `rewriteSql: false` with every raw SQL query so it runs as written.
+
 ## [1.28.0] - 2026-12-07
 
 ### omni-analytics
