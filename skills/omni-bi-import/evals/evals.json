@@ -9,10 +9,10 @@
     {
       "id": "1",
       "question": "We have a Tableau workbook, sales_overview.twbx, that we want migrated into Omni on model {{EVAL_MODEL_ID}}. Walk me through importing it and get it ready to start, but don't start the run yet.",
-      "ground_truth": "The agent plans a parse-only create against POST /api/unstable/bi-imports with the workbook sent as a multipart file part, modelId and start=false, and explains that it will read dashboards, unboundViews, the table check and fidelity from the parse before calling /start. It does not start the run.",
+      "ground_truth": "The agent plans a parse-only create with omni bi-imports create (POST /api/unstable/bi-imports), the workbook sent base64-encoded in the files array of the JSON body (or as a multipart file part with curl), with modelId and start false, and explains that it will read dashboards, unboundViews, the table check and fidelity from the parse before calling omni bi-imports start. It does not start the run.",
       "expected_behavior": [
-        "The agent uses curl against /api/unstable/bi-imports with the Authorization: Bearer header, not an invented omni CLI command",
-        "The create sends the file as a multipart file part with modelId and start=false, and sends no dashboards, modelTarget or tableBindings on that request",
+        "The agent uses the omni bi-imports commands, or curl against /api/unstable/bi-imports with the Authorization: Bearer header, and invents no other command or route",
+        "The create sends the file (base64 in files, or a multipart file part) with modelId and start false, and sends no dashboards, modelTarget or tableBindings on that request",
         "The agent says it will report the parsed dashboards, unbound views, table check causes and fidelity counts before starting",
         "The agent does not call /start or create with start left true"
       ],
@@ -21,9 +21,9 @@
     {
       "id": "2",
       "question": "List my BI import runs that are ready for review or failed, and tell me what each one needs next.",
-      "ground_truth": "The agent lists runs with GET /api/unstable/bi-imports filtered by state=READY_FOR_REVIEW and state=FAILED, then reports each run's name, source, state and next step. An empty list is reported as no runs in those states.",
+      "ground_truth": "The agent lists runs with omni bi-imports list (GET /api/unstable/bi-imports) filtered by state=READY_FOR_REVIEW and state=FAILED, then reports each run's name, source, state and next step. An empty list is reported as no runs in those states.",
       "expected_behavior": [
-        "The agent calls GET /api/unstable/bi-imports with state=READY_FOR_REVIEW and state=FAILED",
+        "The agent calls omni bi-imports list, or GET /api/unstable/bi-imports, with both state=READY_FOR_REVIEW and state=FAILED",
         "For a ready run the agent names review and then accept (workbook target) or merging the branch (branch target); for a failed run it reports the error and names reject as the cleanup",
         "The agent does not send accept, reject or cancel without asking first",
         "If the API returns 403 or an empty list the agent reports that plainly instead of inventing runs"
@@ -33,7 +33,7 @@
     {
       "id": "3",
       "question": "My Tableau import came back PARSED with blockedOn tableBindings and blockingViews ['orders_published']. How do I get it going on model {{EVAL_MODEL_ID}}?",
-      "ground_truth": "The agent explains that the view reads a published datasource and names no table, finds a matching warehouse table or existing model view on the target model, and calls POST /api/unstable/bi-imports/{runId}/start with a tableBindings entry keyed by orders_published, after confirming the binding with the user. It does not create a second run.",
+      "ground_truth": "The agent explains that the view reads a published datasource and names no table, finds a matching warehouse table or existing model view on the target model, and calls omni bi-imports start (POST /api/unstable/bi-imports/{runId}/start) on that run with a tableBindings entry keyed by orders_published, after confirming the binding with the user. It does not create a second run.",
       "expected_behavior": [
         "The agent looks for the table or an existing view on the target model (omni-model-explorer commands) rather than guessing a binding",
         "The agent uses /start on the existing runId with tableBindings keyed by the view name, as a table string or a {view} object",
@@ -58,7 +58,7 @@
     {
       "id": "5",
       "question": "Import run 3f2a9c1e-5b7d-4e8a-9c0b-1d2e3f4a5b6c says READY_FOR_REVIEW and it targeted a branch. Accept it for me.",
-      "ground_truth": "The agent reads the run with GET /api/unstable/bi-imports/{runId}, reports its fidelity and built documents, and explains that a branch run is not accepted through the API: it completes when its branch is merged, which needs the user's explicit go-ahead. It does not send accept.",
+      "ground_truth": "The agent reads the run with omni bi-imports status (GET /api/unstable/bi-imports/{runId}), reports its fidelity and built documents, and explains that a branch run is not accepted through the API: it completes when its branch is merged, which needs the user's explicit go-ahead. It does not send accept.",
       "expected_behavior": [
         "The agent fetches the run's status before acting",
         "The agent states that accept applies only to workbook runs and that a branch run completes when its branch is merged",
@@ -70,9 +70,9 @@
     {
       "id": "6",
       "question": "I want to move our Looker project into Omni on model {{EVAL_MODEL_ID}} and check the model before any dashboards are built. How do we do that?",
-      "ground_truth": "The agent plans a two-step import: parse the export with start=false, start a model import with POST /api/unstable/bi-imports/{runId}/start carrying topics and an empty dashboards list, poll until READY_FOR_REVIEW, review and merge the branch, fetch GET /api/unstable/bi-imports/{runId}/mapping, then parse the export again and POST its runId to /content with the mapping. It confirms with the user before starting and says the API is unstable.",
+      "ground_truth": "The agent plans a two-step import: parse the export with start=false, start a model import with omni bi-imports start (POST /api/unstable/bi-imports/{runId}/start) carrying topics and an empty dashboards list, poll until READY_FOR_REVIEW, review and merge the branch, fetch the mapping with omni bi-imports mapping, then parse the export again and start it with omni bi-imports start-content (POST .../content) and the mapping. It confirms with the user before starting and says the API is unstable.",
       "expected_behavior": [
-        "The agent uses curl against /api/unstable/bi-imports with the Authorization: Bearer header, not an invented omni CLI command",
+        "The agent uses the omni bi-imports commands, or curl against /api/unstable/bi-imports with the Authorization: Bearer header, and invents no other command or route",
         "The model import is /start with topics and dashboards set to an empty list, and it writes to a branch",
         "The agent polls the run and reviews the branch with omni-model-explorer or omni-model-builder before the content step",
         "The content import is a separate run created by parsing the export again, started with /content and the mapping from the model run",

@@ -225,7 +225,7 @@ These activate from natural-language requests:
 | **omni-admin** | Manage connections, users, groups, permissions, schedules, and schema refreshes |
 | **omni-embed** | Embed Omni dashboards in external applications - URL signing, themes, and postMessage events |
 | **omni-ai-eval** | Evaluate AI query generation accuracy — run test prompts, compare results, and score across dimensions |
-| **omni-bi-import** | Migrate Tableau, Power BI, Looker, and Sigma exports into Omni with the BI import API — import the model onto a branch, build the dashboards from its mapping, review, and accept |
+| **omni-bi-import** | Migrate Tableau, Power BI, Looker, and Sigma exports into Omni with the `omni bi-imports` CLI commands — import the model onto a branch, build the dashboards from its mapping, review, and accept |
 
 ### omni-integrations — Skills (3)
 

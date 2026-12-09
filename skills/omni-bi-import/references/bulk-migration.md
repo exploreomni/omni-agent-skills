@@ -9,11 +9,10 @@ Keep one local file (CSV or JSON) with a row per export: file paths, the `title`
 After a restart, rebuild the ledger's states from the list route before doing anything else:
 
 ```bash
-curl -sS "$OMNI_BASE_URL/api/unstable/bi-imports?pageSize=50" \
-  -H "Authorization: Bearer $OMNI_API_TOKEN"
+omni bi-imports list --page-size 50 -o json
 ```
 
-Follow `pageInfo.nextCursor` until it is absent. Never re-send a create for an export whose `title` already has a run that is not `FAILED`, `REJECTED` or `CANCELLED`.
+Pass `pageInfo.nextCursor` as `--cursor` until it is absent. Never re-send a create for an export whose `title` already has a run that is not `FAILED`, `REJECTED` or `CANCELLED`.
 
 ## Before pass 1: drop what nobody uses
 

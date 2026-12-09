@@ -2,6 +2,8 @@
 
 Read the response body first: `detail` names the field or the refused input.
 
+Routes below are named by their last path segment: `/start` is `omni bi-imports start`, `/content` is `omni bi-imports start-content`, `/mapping` is `omni bi-imports mapping`, and a decision is `omni bi-imports decide`. If the CLI answers `unknown command "bi-imports"`, it predates these commands: update it, or use `curl` ([model-and-content-import.md](model-and-content-import.md#without-the-cli)).
+
 | Status | When | Do |
 |---|---|---|
 | 400 | Invalid body, query or cursor; an unknown field; no files; files no supported tool exported; over 50 MiB | Fix the request. Check the files against [source-exports.md](source-exports.md). |

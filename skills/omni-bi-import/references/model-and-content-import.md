@@ -1,21 +1,23 @@
 # Model import and content import
 
-Field names below come from Omni's BI import request and response schemas. The API is unstable and not in the published OpenAPI spec: if a field is refused, the 400 `detail` names it.
+Field names below come from Omni's BI import request and response schemas, published in Omni's OpenAPI spec under the `BI Imports` tag. The API is unstable, so the spec is the authority: `omni bi-imports <command> --schema` prints a command's current body and response, and if a field is refused, the 400 `detail` names it.
 
-## Create: `POST /api/unstable/bi-imports`
+Each section names the CLI command and the route it calls. The commands need an Omni CLI released after 1.8.0.
+
+## Create: `omni bi-imports create` (`POST /api/unstable/bi-imports`)
 
 JSON or `multipart/form-data`; an unknown field is a 400.
 
-- JSON: `files` (array of `{ name, contentBase64 }`), `modelId`, `title`, `start`.
-- Multipart: one `file` part per file, plus `modelId`, `title` and `start` as form fields.
+- JSON, which is what the CLI sends: `files` (array of `{ name, contentBase64 }`), `modelId`, `title`, `start`.
+- Multipart, with `curl` only: one `file` part per file, plus `modelId`, `title` and `start` as form fields.
 - `modelId` is the shared model the import extends. `title` (1 to 255 characters) names the run.
-- `dashboards`, `modelTarget`, `tableBindings` and `topics` are start inputs. Sending one with `start` false is a 400; pass them to `/start`.
+- `dashboards`, `modelTarget`, `tableBindings` and `topics` are start inputs. Sending one with `start` false is a 400; pass them to `omni bi-imports start`.
 
 Sources the API accepts: Tableau, Power BI, Looker, Sigma and Metabase, plus HTML pages, Claude dashboards and Hex projects, which build an Omni app. A dashboard sent from Claude is refused with a 422 pointing at `POST /api/unstable/ai/claude-dashboard-imports`. Fetching from the source tool with credentials is not available here.
 
 The 201 body: `runId`, `runUrl`, `source`, `state`, `dashboards`, `unboundViews`, `tables`, `candidates`, `tableCheck`, `fidelity`, and, when a create with `start` true did not start, `blockedOn` and `blockingViews`.
 
-## Start: `POST /api/unstable/bi-imports/{runId}/start`
+## Start: `omni bi-imports start <run-id>` (`POST …/{runId}/start`)
 
 JSON body, strict:
 
@@ -31,11 +33,11 @@ JSON body, strict:
 
 The 200 body is the run's status.
 
-## Content: `POST /api/unstable/bi-imports/{runId}/content`
+## Content: `omni bi-imports start-content <run-id>` (`POST …/{runId}/content`)
 
 JSON body, strict: `modelId` (required), `dashboards`, `modelTarget`, `mapping`. `modelTarget` defaults to `branch`, or `workbook` for an app source. No `topics` and no `tableBindings`.
 
-`mapping` is the document `GET .../mapping` returned. Response-only fields (`entryCount`, `runId`, `state`, `modelTarget`) are ignored. Refused, each as a 400:
+`mapping` is the document `omni bi-imports mapping` returned. Response-only fields (`entryCount`, `runId`, `state`, `modelTarget`) are ignored. Refused, each as a 400:
 
 - from another source, another model, or a `workbook` run (`workbookModelId` set)
 - partial (`final` false)
@@ -45,7 +47,7 @@ JSON body, strict: `modelId` (required), `dashboards`, `modelTarget`, `mapping`.
 
 Left out, the mapping is empty: no name is translated. The dashboards build on the shared model, a dashboard whose names the model lacks is built by AI, and the fidelity table gets a `mapping` row saying so. With `branchModelId` in the mapping the dashboards build on that branch. The run never merges or deletes that branch and cannot be accepted: it waits in review. When the import that wrote the branch is rejected, cancelled or failed, the content run ends `REJECTED` and its dashboards are not kept.
 
-## Mapping: `GET /api/unstable/bi-imports/{runId}/mapping`
+## Mapping: `omni bi-imports mapping <run-id>` (`GET …/{runId}/mapping`)
 
 Fields: `version`, `sourceType`, `modelId`, `views`, `fields`, `topics`, `branchModelId`, `workbookModelId`, `modelTarget`, `final`, `entryCount`, `runId`, `state`.
 
@@ -55,7 +57,7 @@ Fields: `version`, `sourceType`, `modelId`, `views`, `fields`, `topics`, `branch
 - A run with no files yet, or a cancelled or failed one whose files are gone, returns it empty with `final` false. A 410 means the run finished its model step and its files have expired or were removed. A rejected run's mapping is gone.
 - Merging the branch keeps the mapping.
 
-## Status: `GET /api/unstable/bi-imports/{runId}`
+## Status: `omni bi-imports status <run-id>` (`GET …/{runId}`)
 
 Fields: `runId`, `runUrl`, `source`, `sourceDashboardName`, `state`, `phase`, `modelId`, `modelTarget`, `branchModelId`, `branchName`, `workbookModelId`, `documents`, `documentIdentifier`, `documentUrl`, `fidelity`, `error`. A poll moves an in-progress run forward.
 
@@ -72,6 +74,11 @@ Fields: `runId`, `runUrl`, `source`, `sourceDashboardName`, `state`, `phase`, `m
 | `CANCELLED`, `REJECTED` | Stopped. Do not retry; start a new run. |
 
 A run with no job and no update for five minutes fails as stalled.
+
+## Decide and list
+
+- `omni bi-imports decide <run-id> <accept|reject|cancel>` (`POST …/{runId}/{decision}`) takes no body and returns the run's status.
+- `omni bi-imports list` (`GET /api/unstable/bi-imports`) takes `--cursor`, `--page-size` (1 to 100, default 20), `--source-type` and `--state`. For several states, repeat `--query state=<STATE>`: a repeated `--state` keeps only the last. A list record names its run `id` and `sourceType`.
 
 ## Reading the report
 
@@ -92,6 +99,30 @@ A run with no job and no update for five minutes fails as stalled.
 A start refused before it claims the run leaves it `PARSED`. A create answers 400 with `runId` in the body; a start or content call answers 400, and the run is still `PARSED`. Fix the input and call the same route on the same `runId`. Typical refusals: a dashboard or topic name the export lacks (the message lists valid names), a blank binding, a binding to a table the connection lacks, a published-datasource view with no binding, `workbook` with several dashboards, `topics` together with a mapping.
 
 Any other failure can leave the run started or failed. Read its `state` before acting: `PARSED` means the call was refused and can be sent again; `TRANSLATING` or `BUILDING_DASHBOARD` means it is under way, so poll it; `FAILED`, `CANCELLED` and `REJECTED` are done, so parse again for a new run. A 500 or a network error says nothing about whether the call took effect.
+
+## Without the CLI
+
+Use `curl` when the CLI has no `bi-imports` commands, or to upload a large export as multipart. Set `OMNI_BASE_URL` (`https://<org>.omniapp.co`) and `OMNI_API_TOKEN` (an organization API key or a personal access token).
+
+```bash
+# Create, as multipart: repeat -F file=@… once per file
+curl -sS "$OMNI_BASE_URL/api/unstable/bi-imports" \
+  -H "Authorization: Bearer $OMNI_API_TOKEN" \
+  -F file=@sales.twbx -F modelId=<model-id> -F title="Sales overview" -F start=false
+
+# Start, or /content with the content body
+curl -sS "$OMNI_BASE_URL/api/unstable/bi-imports/$RUN_ID/start" \
+  -H "Authorization: Bearer $OMNI_API_TOKEN" -H "Content-Type: application/json" \
+  -d @start.json
+
+# Status; add /mapping for the mapping
+curl -sS "$OMNI_BASE_URL/api/unstable/bi-imports/$RUN_ID" -H "Authorization: Bearer $OMNI_API_TOKEN"
+
+# Decide: accept, reject or cancel
+curl -sS -X POST "$OMNI_BASE_URL/api/unstable/bi-imports/$RUN_ID/accept" -H "Authorization: Bearer $OMNI_API_TOKEN"
+```
+
+A run created with `curl` is an ordinary run: every `omni bi-imports` command works on its `runId`.
 
 ## MCP tools
 
