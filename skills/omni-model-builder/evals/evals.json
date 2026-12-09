@@ -233,7 +233,7 @@
       "expected_skill": "omni-model-builder"
     },
     {
-      "id": "18",
+      "id": "19",
       "question": "Our hub model has three spoke models that extend it. Add a returns topic to the hub, based on ecomm__returns and joined to ecomm__orders, so every spoke gets it. One spoke's database has no RETURNS table.",
       "ground_truth": "The agent creates a branch with the same name on the hub (and on the spoke that lacks the table, if the user allows writing there), forming one org-wide branch. It writes the topic on the hub's branch and puts the returns-to-orders join in the topic's relationships rather than the hub's shared relationships file. It validates each spoke with --branch-id set to the orgBranchId, sees topic_base_view_not_found in the spoke without the table, and proposes listing the returns view in that spoke's model file ignored_views, which hides the view and the topic there. It does not merge without confirmation.",
       "expected_behavior": [
