@@ -233,7 +233,7 @@
       "expected_skill": "omni-model-builder"
     },
     {
-      "id": "18",
+      "id": "20",
       "question": "Three dashboards each rebuild cumulative revenue by month with their own table calculation. Add a cumulative_revenue measure to the order_items view that every tile can reuse, running along whichever date grain the tile selects.",
       "ground_truth": "The agent works on a branch and adds a window measure to order_items: sql SUM(${total_revenue}) over the existing revenue measure, a window block whose order_by is order_items.created_at, and no aggregate_type. It does not put a window function in a dimension or window over sale_price directly. It validates the branch, then queries created_at at a month grain with cumulative_revenue and checks that the last month equals total_revenue over the same rows.",
       "expected_behavior": [
