@@ -10,18 +10,18 @@ Since 1.11.0 both plugins share one version, held in `versions.json` and stamped
 
 ### omni-analytics
 
-_Summary: `omni-content-builder` covers table paging, hiding a table column, conditional-format rule types, `#` in markdown labels, where a tile's table formatting goes, and the "is from another query" filter._
+_Summary: `omni-content-builder` documents table paging, hiding a table column, conditional-format rule types, `#` in markdown labels, where a tile's table formatting goes, and the "is from another query" filter. `omni-query` documents raw SQL with `DISTINCT`._
 
 **Added**
-- **`omni-content-builder` — *Paging a table*.** `enablePagination` pages a table past its `limit`, one `limit`-sized page at a time.
+- **`omni-content-builder` — *Paging a table*.** `enablePagination: true` lets viewers page through a table, `limit` rows per page.
 - **`omni-content-builder` — *Hiding a column*.** `fieldVisibility` hides a table column; a `csv` or `xlsx` download keeps it unless `hideHiddenFields: true`.
 - **`omni-content-builder` — *Filter a tab by another tab's results*.** The `type: "query"` filter keeps the source tab's limit unless `disregard_limit: true`.
 
 **Fixed**
-- **`omni-content-builder` — *Table display & conditional formatting*.** Every valid `rule.type`; an unknown type is stored but never matches.
-- **`omni-content-builder` — *Text & AI tile config*.** A label starting with `#` renders as a heading; `＃` (U+FF03) shows the sign.
-- **`omni-content-builder` — *resultConfig*; `omni-query` — *Validation rules and gotchas*.** `resultConfig` is the workbook's Results table, which a tile uses only without a table config of its own; an X/Y chart draws only the fields in `series`.
-- **`omni-query` — *Deploying filters in a document*.** An inline `view_query` keeps its `limit`; dropped `by_query`, which isn't a stored key.
+- **`omni-content-builder` — *Table display & conditional formatting*.** Lists every valid `rule.type`. The API stores an unknown type with no error, and that rule never matches.
+- **`omni-content-builder` — *Text & AI tile config*.** A label starting with `#` renders as a heading; start it with `＃` (U+FF03) to show the sign.
+- **`omni-content-builder` — *resultConfig*; `omni-query` — *Validation rules and gotchas*.** `resultConfig` stores the workbook's Results table settings, which a table tile uses only when it has no table config of its own; an X/Y chart draws only the fields in `series`.
+- **`omni-query` — *Deploying filters in a document*.** An inline `view_query` keeps its `limit`; removed `by_query`, which Omni doesn't store.
 - **`omni-query` — *Running Raw SQL*.** Parsed raw SQL drops `SELECT DISTINCT`; send `rewriteSql: false` to run SQL as written.
 
 ## [1.28.0] - 2026-12-07
