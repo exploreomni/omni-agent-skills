@@ -6,6 +6,15 @@ Changelog tracking begins with the next release. Historical releases are not bac
 
 Since 1.11.0 both plugins share one version, held in `versions.json` and stamped into the manifests by CI. Entries below 1.11.0 use the older scheme, where the heading number belonged to whichever plugin that release was for — which is why those version numbers do not read in order.
 
+## [1.29.0] - 2026-12-10
+
+### omni-analytics
+
+_Summary: sync skills with Omni CLI v1.9.0. The release adds the new unstable `omni bi-imports` group (dashboards and models from Tableau, Power BI, Looker, Metabase and Sigma), AI agent CRUD (`omni ai agent-create` / `agent-get` / `agent-update` / `agent-delete`) and `omni ai tools-list` against `/api/v1/ai/agents` and `/api/v1/ai/tools`, `omni documents list --updated-after`, and `omni skills versions-list` / `versions-get` / `versions-restore` and `invocation-mode-set`. No command was removed; the `CompositeFilter` component was folded into the `QueryFilter` union, which no file here referenced. Only the change that lands in an existing skill is documented below — the `bi-imports` surface is covered by the separate `omni-bi-import` skill; the agent CRUD, `tools-list`, and `omni skills` versions-and-mode commands have no existing-skill home and are left to `omni <command> --help` / `--schema`._
+
+**Added**
+- **`omni-content-explorer` — `documents list --updated-after`** (CLI ≥ 1.9.0). ISO-8601 instant that returns only documents whose `updatedAt` is strictly after it. A point-in-time filter, not a change feed: `updatedAt` is stamped when a change is written, so a job that polls with it reaches back a margin and tolerates repeats rather than passing the latest value it saw.
+
 ## [1.28.0] - 2026-12-07
 
 ### omni-analytics
