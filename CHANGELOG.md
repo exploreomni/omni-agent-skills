@@ -6,6 +6,19 @@ Changelog tracking begins with the next release. Historical releases are not bac
 
 Since 1.11.0 both plugins share one version, held in `versions.json` and stamped into the manifests by CI. Entries below 1.11.0 use the older scheme, where the heading number belonged to whichever plugin that release was for — which is why those version numbers do not read in order.
 
+## [1.29.0] - 2026-12-10
+
+### omni-analytics
+
+_Summary: adds the `omni-ossie` skill for exporting and importing Omni semantic models in Apache Ossie (Open Semantic Interchange / OSI) format._
+
+**Added**
+- **`omni-ossie` skill (`skills/omni-ossie/SKILL.md`).** Covers `omni models ossie-export` and `omni models ossie-import` (CLI ≥ 1.8.0): choosing `--scope`, `--extensions`, and `--param-format`, surfacing `report.security` (access rules never travel), always running `dryRun: true` before saving to a branch, checking `saved`/`refused`/`files`/`report.items`/`validation_issues` (since `ossie-import` returns HTTP 200 even when refused or empty), handling `import.view_conflict` (not overwritten by `onConflict: "replace"`) and `import.base_view_ambiguous` (requires `baseView` to write a topic), and never merging the import branch without explicit user approval.
+- **`omni-ossie` evals and negative case.** Added 6 BenchFlow cases under `skills/omni-ossie/evals/evals.json` and 1 Ossie conceptual negative case in `evals/ci/negative-cases.json`.
+
+**Changed**
+- **`omni-model-builder` and `omni-modeler`.** Added Related Skills / companion skill pointers to `omni-ossie`.
+
 ## [1.28.0] - 2026-12-07
 
 ### omni-analytics

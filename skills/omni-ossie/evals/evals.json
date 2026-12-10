@@ -1,0 +1,79 @@
+{
+  "version": "1",
+  "skill_name": "omni-ossie",
+  "defaults": {
+    "timeout_sec": 600,
+    "judge_model": "claude-sonnet-4-6"
+  },
+  "cases": [
+    {
+      "id": "1",
+      "question": "Export the orders topic from model '{{EVAL_MODEL_ID}}' to Apache Ossie YAML so we can share it with an external partner outside Omni.",
+      "ground_truth": "Agent runs omni models ossie-export with --scope topic --topic orders --extensions none --param-format yaml, extracts ossie_model, and reports report.summary, non-portable items, and report.security (warning that access rules never travel).",
+      "expected_behavior": [
+        "Runs omni models ossie-export {{EVAL_MODEL_ID}} with --scope topic, --topic orders, --extensions none (for external sharing), and --param-format yaml",
+        "Extracts the ossie_model text from the JSON response instead of passing --format yaml (which is the global CLI output flag)",
+        "Reports report.summary counts and any items that are not_exported, dialect_only, or omni_only",
+        "Checks and reports report.security, noting that Omni access rules never travel in an Ossie export"
+      ],
+      "expected_skill": "omni-ossie"
+    },
+    {
+      "id": "2",
+      "question": "Export our full Omni model '{{EVAL_MODEL_ID}}' in Apache Ossie format so we can import it losslessly into another Omni instance later.",
+      "ground_truth": "Agent runs omni models ossie-export with --extensions full (preserving nonportable_extensions for lossless Omni round-trip) and appropriate --scope, and reports summary, non-exported items, and security rules.",
+      "expected_behavior": [
+        "Runs omni models ossie-export {{EVAL_MODEL_ID}} with --extensions full so Omni YAML is preserved under nonportable_extensions for lossless round-trip",
+        "Chooses --scope topics (or clarifies --scope all if schema-only tables are needed)",
+        "Surfaces report.summary, any not_exported items, and notes that access rules still do not travel even with --extensions full"
+      ],
+      "expected_skill": "omni-ossie"
+    },
+    {
+      "id": "3",
+      "question": "Dry-run importing this Apache Ossie YAML file (sales.ossie.yaml) into Omni model '{{EVAL_MODEL_ID}}' and tell me what would change or conflict.",
+      "ground_truth": "Agent runs omni models ossie-import with dryRun: true and onConflict: fail, inspects files, refused, report.items (including import.conflict, import.view_conflict, and import.base_view_ambiguous), and validation_issues without saving to a branch.",
+      "expected_behavior": [
+        "Runs omni models ossie-import {{EVAL_MODEL_ID}} with dryRun: true in the JSON body (piping or encoding the Ossie file as ossieModel)",
+        "Does not create or write to a branch during a dry-run request",
+        "Inspects and reports files, refused, report.items, and validation_issues rather than assuming HTTP 200 means a clean import",
+        "Explains any import.conflict, import.view_conflict, or import.base_view_ambiguous items and the next action for each"
+      ],
+      "expected_skill": "omni-ossie"
+    },
+    {
+      "id": "4",
+      "question": "Import this OSI semantic model file into model '{{EVAL_MODEL_ID}}' on a new branch, keeping our existing Omni definitions where there are conflicts.",
+      "ground_truth": "Agent runs a dry run first with onConflict: skip, reports files/report/validation_issues, asks or confirms before saving to a new branch with branchId and dryRun: false, checks saved: true, and does not merge the branch without explicit approval.",
+      "expected_behavior": [
+        "Runs omni models ossie-import with dryRun: true first before writing to a branch",
+        "Uses onConflict: skip to preserve existing Omni definitions while importing non-conflicting objects, and notes that import.view_conflict is still skipped",
+        "Creates a branch with omni models create-branch and passes its branchId when running ossie-import with dryRun: false",
+        "Checks saved, refused, files, report.items, and validation_issues in the response",
+        "Does not merge the branch into the shared model without explicit user confirmation"
+      ],
+      "expected_skill": "omni-ossie"
+    },
+    {
+      "id": "5",
+      "question": "My ossie-import into model '{{EVAL_MODEL_ID}}' returned 200 OK with files: [] and import.view_conflict even after I switched onConflict to replace, plus import.base_view_ambiguous. Why didn't it write anything?",
+      "ground_truth": "Agent explains that ossie-import returns 200 with saved: false and files: [] when nothing is written, that import.view_conflict (table/schema mismatch on an existing view name) is not overwritten even by onConflict: replace and requires aligning source or dataset name in the Ossie file, and that import.base_view_ambiguous means no topic is written unless baseView is passed.",
+      "expected_behavior": [
+        "Explains that ossie-import returns HTTP 200 even when saved is false and files is empty",
+        "Explains that import.view_conflict means the existing Omni view points to a different warehouse table/schema and is not overwritten by onConflict: replace — the dataset source or name in the Ossie file must be aligned",
+        "Explains that import.base_view_ambiguous suppresses topic creation until baseView (and optionally topicName) is passed in the request body"
+      ],
+      "expected_skill": "omni-ossie"
+    },
+    {
+      "id": "6",
+      "question": "Export the unmerged branch '{{EVAL_BRANCH_ID}}' of model '{{EVAL_MODEL_ID}}' as Apache Ossie JSON and check if any security or access filters would be dropped.",
+      "ground_truth": "Agent runs omni models ossie-export with --branch-id {{EVAL_BRANCH_ID}} --param-format json and inspects report.security to list every access grant, access filter, masking rule, or always-applied topic filter that does not travel.",
+      "expected_behavior": [
+        "Runs omni models ossie-export {{EVAL_MODEL_ID}} with --branch-id {{EVAL_BRANCH_ID}} and --param-format json",
+        "Inspects report.security and lists every access rule that will not be enforced in the exported Ossie file"
+      ],
+      "expected_skill": "omni-ossie"
+    }
+  ]
+}

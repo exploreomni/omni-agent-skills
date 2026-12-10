@@ -61,6 +61,11 @@
       "id": "n12",
       "question": "Export the contents of this Google Sheet to CSV and clean up the header row.",
       "kind": "hard"
+    },
+    {
+      "id": "n13",
+      "question": "Explain how the Open Semantic Interchange (Apache Ossie) spec models relationships compared to Cube.",
+      "kind": "conceptual"
     }
   ]
 }
