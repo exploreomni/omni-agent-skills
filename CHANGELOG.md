@@ -6,7 +6,7 @@ Changelog tracking begins with the next release. Historical releases are not bac
 
 Since 1.11.0 both plugins share one version, held in `versions.json` and stamped into the manifests by CI. Entries below 1.11.0 use the older scheme, where the heading number belonged to whichever plugin that release was for — which is why those version numbers do not read in order.
 
-## [1.28.0] - 2026-12-07
+## [1.29.0] - 2026-12-09
 
 ### omni-analytics
 
@@ -17,6 +17,19 @@ _Summary: new `omni-bi-import` skill for migrating another BI tool's model and d
 
 **Changed**
 - **`omni-content-builder`, `omni-model-builder`, `omni-modeler` agent.** Related-skills lists point to `omni-bi-import`.
+
+## [1.28.0] - 2026-12-07
+
+### omni-analytics
+
+_Summary: `omni-content-builder` now includes an end-to-end workflow and reference for building and editing Omni apps._
+
+**Added**
+- **`omni-content-builder` — *Building and Editing Apps*.** Added an end-to-end app authoring workflow in `SKILL.md` and a new reference ([references/apps.md](skills/omni-content-builder/references/apps.md)) covering `omni apps runtime` (CLI ≥ 1.8.0), single-call and draft-first creation (`--app-html` / `--html` / `--html-edits` / `--settings`), reading query data through `window.omni`, Omni CSS variables and layout defaults, `settings` whole-object replacement and org policy ceilings, and verification via read-back, query execution, and `omni apps download`.
+- **`omni-content-builder` evals.** Added BenchFlow cases (`21`, `22`) covering building a new app from scratch and building/verifying an interactive filter-and-drill app on a draft before publishing.
+
+**Changed**
+- **`omni-content-builder` description and references.** Updated the skill `description` to foreground Omni apps and app-building trigger phrases, updated `references/documents-v2.md` with CLI 1.8.0 app flags and links to `references/apps.md`, and added Omni Apps doc links to `references/docs-links.md`.
 
 ## [1.27.1] - 2026-12-07
 
