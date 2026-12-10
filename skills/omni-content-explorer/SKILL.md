@@ -70,6 +70,11 @@ omni content list --sort-field favorites
 
 # Sort by recency (content list sorts by name or favorites only)
 omni documents list --sort-field updatedAt --sort-direction desc
+
+# Only documents updated since a point in time (CLI ≥ 1.9.0). A point-in-time filter,
+# not a change feed: a poller passes a value a margin behind the last run (and tolerates
+# repeats), not the latest `updatedAt` it saw, since that stamp is written on change.
+omni documents list --updated-after 2026-12-01T00:00:00Z --sort-field updatedAt --sort-direction asc
 ```
 
 ### Pagination
