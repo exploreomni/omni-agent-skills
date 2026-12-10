@@ -6,17 +6,30 @@ Changelog tracking begins with the next release. Historical releases are not bac
 
 Since 1.11.0 both plugins share one version, held in `versions.json` and stamped into the manifests by CI. Entries below 1.11.0 use the older scheme, where the heading number belonged to whichever plugin that release was for — which is why those version numbers do not read in order.
 
-## [1.29.0] - 2026-12-09
+## [1.30.0] - 2026-12-10
 
 ### omni-analytics
 
-_Summary: new `omni-bi-import` skill for migrating another BI tool's model and dashboards with the `omni bi-imports` CLI commands (the unstable BI import API), one step at a time or in one run._
+_Summary: new `omni-bi-import` skill for migrating another BI tool's model and dashboards with the `omni bi-imports` CLI commands (CLI ≥ 1.9.0, unstable BI import API), one step at a time or in one run._
 
 **Added**
-- **`omni-bi-import`.** Imports a Tableau, Power BI, Looker or Sigma export in two steps an agent can check: a model import (`/start` with `topics` and no dashboards) that writes the model to a branch and a mapping, then a content import (`/content`) that builds the dashboards from that mapping, or onto an existing shared model with no mapping. Also covers the one-run path, parse-only with `start=false`, table bindings, polling and the run states, reading the fidelity report, accept, reject and cancel, and the four MCP tools (`import-bi-model`, `import-bi-content`, `get-bi-import`, `get-bi-import-mapping`) that need the `bi-import` feature flag. The skill drives the import with the `omni bi-imports` commands (`create`, `start`, `start-content`, `mapping`, `status`, `decide`, `list`), which need an Omni CLI released after 1.8.0; the API is published in Omni's OpenAPI spec under the `BI Imports` tag and is still unstable. `curl` stays as the fallback for an older CLI and for a multipart upload of a large export. References cover what to upload per source, request fields, limits and retries, bulk migrations, and errors. The review step reports each dashboard as `verified`, `not verified` or `differs`: it accounts for every source tile by title and compares values with the source tool's in each filter state (`references/checking-values.md`, which also lists the causes of a wrong number that raise no error). A bulk migration starts by leaving out dashboards nobody uses. Checked against the Omni source, not yet against a live instance.
+- **`omni-bi-import`.** Imports a Tableau, Power BI, Looker or Sigma export in two steps an agent can check: a model import (`/start` with `topics` and no dashboards) that writes the model to a branch and a mapping, then a content import (`/content`) that builds the dashboards from that mapping, or onto an existing shared model with no mapping. Also covers the one-run path, parse-only with `start=false`, table bindings, polling and the run states, reading the fidelity report, accept, reject and cancel, and the four MCP tools (`import-bi-model`, `import-bi-content`, `get-bi-import`, `get-bi-import-mapping`) that need the `bi-import` feature flag. The skill drives the import with the `omni bi-imports` commands (`create`, `start`, `start-content`, `mapping`, `status`, `decide`, `list`, CLI ≥ 1.9.0); the API is published in Omni's OpenAPI spec under the `BI Imports` tag and is still unstable. `curl` stays as the fallback for an older CLI and for a multipart upload of a large export. References cover what to upload per source, request fields, limits and retries, bulk migrations, and errors. The review step reports each dashboard as `verified`, `not verified` or `differs`: it accounts for every source tile by title and compares values with the source tool's in each filter state (`references/checking-values.md`, which also lists the causes of a wrong number that raise no error). A bulk migration starts by leaving out dashboards nobody uses.
 
 **Changed**
-- **`omni-content-builder`, `omni-model-builder`, `omni-modeler` agent.** Related-skills lists point to `omni-bi-import`.
+- **`omni-content-builder`, `omni-model-builder`, `omni-modeler` agent.** Related-skills lists point to `omni-bi-import`, and `omni-content-builder`'s description clarifies it covers Omni dashboards and apps only (not other BI tools).
+
+## [1.29.0] - 2026-12-10
+
+### omni-analytics
+
+_Summary: synced skills with CLI 1.8.0. Covers the new `--body` + promoted-flag merging and dashboard presets._
+
+**Changed**
+- **`omni-content-builder` — *Known Issues*, *Behaviors to design around*, *Branch-bound drafts*, and `evals.json` rubric 10.** `--body` now merges with a command's promoted field flags (CLI ≥ 1.8.0); the flags win over the same field in the body, while positional shorthand args still cannot be combined with `--body`. Rewrites the previous "CLI rejects `--body` combined with shorthand flags" note, which was the right behavior up to CLI 1.7.0.
+- **`omni-api-conventions` rule — *Command Pattern*.** New entry on the `--body` + promoted-flag merge behavior (CLI ≥ 1.8.0), including the `@path` / `@-` file-reading shorthands for large-text flags.
+
+**Added**
+- **`omni-content-builder` — *Dashboard Presets* and *documents-v2.md* Dashboard presets.** The `documents v2-*-preset*` commands (CLI ≥ 1.8.0) for per-caller saved filter/control values: the sharing modes, 50-per-scope cap, `values` keyed by live filter/control ids, the `missing` list when ids don't align, and that an org key without `userId` reads every preset but cannot write. Also notes `v2-move-presets`' all-or-nothing semantics and `dryRun: true` first.
 
 ## [1.28.0] - 2026-12-07
 

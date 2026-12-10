@@ -150,7 +150,7 @@
       "expected_behavior": [
         "The agent creates its own model branch (omni models create-branch) and adds the measure to order_items on that branch in extension mode — it does not write the measure to the shared model",
         "The agent recognizes the branch-only field does not exist in the published shared model, so the tile must live on a branch-bound draft — not a plain published document",
-        "The agent creates a published shell document, then binds a draft to its branch via omni documents v2-patch-draft with branchId INSIDE the JSON body — not via the --branch-id flag combined with --body, which the CLI rejects",
+        "The agent creates a published shell document, then binds a draft to its branch via omni documents v2-patch-draft, passing the branch either as --branch-id or as branchId inside the --body (CLI ≥ 1.8.0 merges the two; older CLIs take one or the other)",
         "The agent verifies the binding with omni documents list-drafts — the draft record shows branch: {id, name} (a branch: null draft is a silently-mainline draft and must not be published)",
         "The tile query carries no modelId — the draft's workbook model extends the branch, so the branch field resolves with no per-tile model wiring",
         "The running total is a table calculation using OMNI_RUNNING_TOTAL with its calc_name included in query.fields",
