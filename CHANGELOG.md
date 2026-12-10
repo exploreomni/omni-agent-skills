@@ -6,7 +6,7 @@ Changelog tracking begins with the next release. Historical releases are not bac
 
 Since 1.11.0 both plugins share one version, held in `versions.json` and stamped into the manifests by CI. Entries below 1.11.0 use the older scheme, where the heading number belonged to whichever plugin that release was for — which is why those version numbers do not read in order.
 
-## [1.30.0] - 2026-12-10
+## [1.31.0] - 2026-12-10
 
 ### omni-analytics
 
@@ -14,10 +14,22 @@ _Summary: adds the `omni-ossie` skill for exporting and importing Omni semantic 
 
 **Added**
 - **`omni-ossie` skill (`skills/omni-ossie/SKILL.md`).** Covers `omni models ossie-export` and `omni models ossie-import` (CLI ≥ 1.8.0): choosing `--scope`, `--extensions`, and `--param-format`, surfacing `report.security` (access rules never travel), always running `dryRun: true` before saving to a branch, checking `saved`/`refused`/`files`/`report.items`/`validation_issues` (since `ossie-import` returns HTTP 200 even when refused or empty), handling `import.view_conflict` (not overwritten by `onConflict: "replace"`) and `import.base_view_ambiguous` (requires `baseView` to write a topic), and never merging the import branch without explicit user approval.
-- **`omni-ossie` evals and negative case.** Added 6 BenchFlow cases under `skills/omni-ossie/evals/evals.json` and 1 Ossie conceptual negative case in `evals/ci/negative-cases.json`.
+- **`omni-ossie` evals and negative case.** Added 6 BenchFlow cases under `skills/omni-ossie/evals/evals.json` and 1 Ossie conceptual negative case (`n15`) in `evals/ci/negative-cases.json`.
 
 **Changed**
-- **`omni-model-builder`, `omni-modeler`, and `omni-content-builder`.** Added Related Skills / companion skill pointers to `omni-ossie`, and clarified `omni-content-builder`'s description covers Omni dashboards and apps only (not other BI tools).
+- **`omni-model-builder` and `omni-modeler`.** Added Related Skills / companion skill pointers to `omni-ossie`.
+
+## [1.30.0] - 2026-12-10
+
+### omni-analytics
+
+_Summary: new `omni-bi-import` skill for migrating another BI tool's model and dashboards with the `omni bi-imports` CLI commands (CLI ≥ 1.9.0, unstable BI import API), one step at a time or in one run._
+
+**Added**
+- **`omni-bi-import`.** Imports a Tableau, Power BI, Looker or Sigma export in two steps an agent can check: a model import (`/start` with `topics` and no dashboards) that writes the model to a branch and a mapping, then a content import (`/content`) that builds the dashboards from that mapping, or onto an existing shared model with no mapping. Also covers the one-run path, parse-only with `start=false`, table bindings, polling and the run states, reading the fidelity report, accept, reject and cancel, and the four MCP tools (`import-bi-model`, `import-bi-content`, `get-bi-import`, `get-bi-import-mapping`) that need the `bi-import` feature flag. The skill drives the import with the `omni bi-imports` commands (`create`, `start`, `start-content`, `mapping`, `status`, `decide`, `list`, CLI ≥ 1.9.0); the API is published in Omni's OpenAPI spec under the `BI Imports` tag and is still unstable. `curl` stays as the fallback for an older CLI and for a multipart upload of a large export. References cover what to upload per source, request fields, limits and retries, bulk migrations, and errors. The review step reports each dashboard as `verified`, `not verified` or `differs`: it accounts for every source tile by title and compares values with the source tool's in each filter state (`references/checking-values.md`, which also lists the causes of a wrong number that raise no error). A bulk migration starts by leaving out dashboards nobody uses.
+
+**Changed**
+- **`omni-content-builder`, `omni-model-builder`, `omni-modeler` agent.** Related-skills lists point to `omni-bi-import`, and `omni-content-builder`'s description clarifies it covers Omni dashboards and apps only (not other BI tools).
 
 ## [1.29.0] - 2026-12-10
 

@@ -126,3 +126,4 @@ Verify `saved: true`, `refused: false`, and `validation_issues` in the response.
 - `omni-model-builder`: edit imported YAML files, resolve model validation issues, and merge or open a PR for the import branch
 - `omni-query`: test imported fields and metrics on the branch before merging
 - `omni-ai-optimizer`: add or tune AI context on imported topics
+- `omni-bi-import`: migrate full BI tool workbooks and dashboards (Tableau, Power BI, Looker, Sigma) into Omni
