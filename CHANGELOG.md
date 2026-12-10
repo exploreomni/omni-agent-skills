@@ -6,6 +6,19 @@ Changelog tracking begins with the next release. Historical releases are not bac
 
 Since 1.11.0 both plugins share one version, held in `versions.json` and stamped into the manifests by CI. Entries below 1.11.0 use the older scheme, where the heading number belonged to whichever plugin that release was for — which is why those version numbers do not read in order.
 
+## [1.29.0] - 2026-12-10
+
+### omni-analytics
+
+_Summary: synced skills with CLI 1.8.0. Covers the new `--body` + promoted-flag merging and dashboard presets._
+
+**Changed**
+- **`omni-content-builder` — *Known Issues*, *Behaviors to design around*, *Branch-bound drafts*, and `evals.json` rubric 10.** `--body` now merges with a command's promoted field flags (CLI ≥ 1.8.0); the flags win over the same field in the body, while positional shorthand args still cannot be combined with `--body`. Rewrites the previous "CLI rejects `--body` combined with shorthand flags" note, which was the right behavior up to CLI 1.7.0.
+- **`omni-api-conventions` rule — *Command Pattern*.** New entry on the `--body` + promoted-flag merge behavior (CLI ≥ 1.8.0), including the `@path` / `@-` file-reading shorthands for large-text flags.
+
+**Added**
+- **`omni-content-builder` — *Dashboard Presets* and *documents-v2.md* Dashboard presets.** The `documents v2-*-preset*` commands (CLI ≥ 1.8.0) for per-caller saved filter/control values: the sharing modes, 50-per-scope cap, `values` keyed by live filter/control ids, the `missing` list when ids don't align, and that an org key without `userId` reads every preset but cannot write. Also notes `v2-move-presets`' all-or-nothing semantics and `dryRun: true` first.
+
 ## [1.28.0] - 2026-12-07
 
 ### omni-analytics
