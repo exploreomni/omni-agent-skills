@@ -2,7 +2,7 @@
 
 Field names below come from Omni's BI import request and response schemas, published in Omni's OpenAPI spec under the `BI Imports` tag. The API is unstable, so the spec is the authority: `omni bi-imports <command> --schema` prints a command's current body and response, and if a field is refused, the 400 `detail` names it.
 
-Each section names the CLI command and the route it calls. The commands need an Omni CLI released after 1.8.0.
+Each section names the CLI command and the route it calls. The commands require Omni CLI ≥ 1.9.0.
 
 ## Create: `omni bi-imports create` (`POST /api/unstable/bi-imports`)
 
