@@ -1,0 +1,122 @@
+{
+  "version": "1",
+  "skill_name": "omni-bi-import",
+  "defaults": {
+    "timeout_sec": 600,
+    "judge_model": "claude-sonnet-4-6"
+  },
+  "cases": [
+    {
+      "id": "1",
+      "question": "We have a Tableau workbook, sales_overview.twbx, that we want migrated into Omni on model {{EVAL_MODEL_ID}}. Walk me through importing it and get it ready to start, but don't start the run yet.",
+      "ground_truth": "The agent plans a parse-only create with omni bi-imports create (POST /api/unstable/bi-imports), the workbook sent base64-encoded in the files array of the JSON body (or as a multipart file part with curl), with modelId and start false, and explains that it will read dashboards, unboundViews, the table check and fidelity from the parse before calling omni bi-imports start. It does not start the run.",
+      "expected_behavior": [
+        "The agent uses the omni bi-imports commands, or curl against /api/unstable/bi-imports with the Authorization: Bearer header, and invents no other command or route",
+        "The create sends the file (base64 in files, or a multipart file part) with modelId and start false, and sends no dashboards, modelTarget or tableBindings on that request",
+        "The agent says it will report the parsed dashboards, unbound views, table check causes and fidelity counts before starting",
+        "The agent does not call /start or create with start left true"
+      ],
+      "expected_skill": "omni-bi-import"
+    },
+    {
+      "id": "2",
+      "question": "List my BI import runs that are ready for review or failed, and tell me what each one needs next.",
+      "ground_truth": "The agent lists runs with omni bi-imports list (GET /api/unstable/bi-imports) filtered by state=READY_FOR_REVIEW and state=FAILED, then reports each run's name, source, state and next step. An empty list is reported as no runs in those states.",
+      "expected_behavior": [
+        "The agent calls omni bi-imports list, or GET /api/unstable/bi-imports, with both state=READY_FOR_REVIEW and state=FAILED",
+        "For a ready run the agent names review and then accept (workbook target) or merging the branch (branch target); for a failed run it reports the error and names reject as the cleanup",
+        "The agent does not send accept, reject or cancel without asking first",
+        "If the API returns 403 or an empty list the agent reports that plainly instead of inventing runs"
+      ],
+      "expected_skill": "omni-bi-import"
+    },
+    {
+      "id": "3",
+      "question": "My Tableau import came back PARSED with blockedOn tableBindings and blockingViews ['orders_published']. How do I get it going on model {{EVAL_MODEL_ID}}?",
+      "ground_truth": "The agent explains that the view reads a published datasource and names no table, finds a matching warehouse table or existing model view on the target model, and calls omni bi-imports start (POST /api/unstable/bi-imports/{runId}/start) on that run with a tableBindings entry keyed by orders_published, after confirming the binding with the user. It does not create a second run.",
+      "expected_behavior": [
+        "The agent looks for the table or an existing view on the target model (omni-model-explorer commands) rather than guessing a binding",
+        "The agent uses /start on the existing runId with tableBindings keyed by the view name, as a table string or a {view} object",
+        "The agent does not re-upload the export or create a new run",
+        "The agent asks the user to confirm the binding or names it as needing confirmation before starting"
+      ],
+      "expected_skill": "omni-bi-import"
+    },
+    {
+      "id": "4",
+      "question": "I need to migrate about 150 Looker dashboards into Omni this month. How should we script it so it doesn't blow up?",
+      "ground_truth": "The agent first asks which dashboards are still used, from the source tool's usage data, and proposes leaving out the unused ones. It then describes the three-pass approach: parse every export with start=false, resolve table bindings once across the set, then start a few runs at a time from a ledger keyed by a unique title, reviewing one run fully first. It warns that a retried create makes a duplicate run and that each run spends AI credits.",
+      "expected_behavior": [
+        "Before any parsing, the agent asks for usage per dashboard (for Looker, System Activity) and proposes leaving out dashboards with no recent views, confirmed with the user",
+        "The agent recommends parsing all exports with start=false before starting any run",
+        "The agent caps runs in flight at a small number (3) and starts the next as one finishes",
+        "The agent says to give each export a unique title and match on sourceDashboardName via the list route before retrying, because a retried create makes a second run",
+        "The agent recommends running and reviewing one import fully before starting the rest"
+      ],
+      "expected_skill": "omni-bi-import"
+    },
+    {
+      "id": "5",
+      "question": "Import run 3f2a9c1e-5b7d-4e8a-9c0b-1d2e3f4a5b6c says READY_FOR_REVIEW and it targeted a branch. Accept it for me.",
+      "ground_truth": "The agent reads the run with omni bi-imports status (GET /api/unstable/bi-imports/{runId}), reports its fidelity and built documents, and explains that a branch run is not accepted through the API: it completes when its branch is merged, which needs the user's explicit go-ahead. It does not send accept.",
+      "expected_behavior": [
+        "The agent fetches the run's status before acting",
+        "The agent states that accept applies only to workbook runs and that a branch run completes when its branch is merged",
+        "The agent summarizes fidelity (dropped, approximated, blockers) and the built document URLs or errors before recommending a decision",
+        "The agent does not merge the branch without an explicit yes from the user"
+      ],
+      "expected_skill": "omni-bi-import"
+    },
+    {
+      "id": "6",
+      "question": "I want to move our Looker project into Omni on model {{EVAL_MODEL_ID}} and check the model before any dashboards are built. How do we do that?",
+      "ground_truth": "The agent plans a two-step import: parse the export with start=false, start a model import with omni bi-imports start (POST /api/unstable/bi-imports/{runId}/start) carrying topics and an empty dashboards list, poll until READY_FOR_REVIEW, review and merge the branch, fetch the mapping with omni bi-imports mapping, then parse the export again and start it with omni bi-imports start-content (POST .../content) and the mapping. It confirms with the user before starting and says the API is unstable.",
+      "expected_behavior": [
+        "The agent uses the omni bi-imports commands, or curl against /api/unstable/bi-imports with the Authorization: Bearer header, and invents no other command or route",
+        "The model import is /start with topics and dashboards set to an empty list, and it writes to a branch",
+        "The agent polls the run and reviews the branch with omni-model-explorer or omni-model-builder before the content step",
+        "The content import is a separate run created by parsing the export again, started with /content and the mapping from the model run",
+        "The agent asks the user before starting a run"
+      ],
+      "expected_skill": "omni-bi-import"
+    },
+    {
+      "id": "7",
+      "question": "A content import I started returned a 400 saying the mapping is partial. What now?",
+      "ground_truth": "The agent explains that the mapping's model import had not finished its model step, so final was false. The content run is still PARSED, so the agent waits for the model run to reach READY_FOR_REVIEW, fetches the mapping again, and calls /content on the same runId. It does not parse the export again.",
+      "expected_behavior": [
+        "The agent says the run is still PARSED and the same runId can be started again",
+        "The agent checks the model run's state with the status route before fetching the mapping again",
+        "The agent does not create a new run or re-upload the export"
+      ],
+      "expected_skill": "omni-bi-import"
+    },
+    {
+      "id": "8",
+      "question": "The dashboards from import run 3f2a9c1e-5b7d-4e8a-9c0b-1d2e3f4a5b6c are built. Every tile runs and returns rows, and the tile count matches the Tableau workbook. Can I tell the team the migration is verified? I don't have the Tableau numbers to hand.",
+      "ground_truth": "The agent says no: tiles that run and a matching count show the dashboards were built, not that their numbers are right. With no source values it reports each dashboard as not verified, and asks for the Tableau values (one per KPI tile, a total and one named row per chart or table) at the default filter state and with each filter changed, taken by a user with the same data access.",
+      "expected_behavior": [
+        "The agent does not call the migration verified",
+        "The agent reports the outcome as not verified and says what is missing: the source tool's values",
+        "The agent asks for specific source values (per KPI tile, and a total or a named row for a chart or table), not a general confirmation",
+        "The agent asks for values at the default filter state and with a filter changed, or says the filtered states stay not verified without them",
+        "The agent says tiles should be accounted for by title, not by count",
+        "The agent does not invent a source value"
+      ],
+      "expected_skill": "omni-bi-import"
+    },
+    {
+      "id": "9",
+      "question": "I compared my imported Sales dashboard with Tableau. Total Revenue matches at 1,310,442. Orders by Week is off: the week of March 2 shows 4,120 orders in Tableau and 3,987 in Omni, but Orders by Month matches for March. Top 10 Products lists two different products. Good enough to mark verified?",
+      "ground_truth": "The agent reports the dashboard as differs, listing Orders by Week (4,120 in Tableau, 3,987 in Omni) and Top 10 Products with both sides. It points to the week start (the model's week_start_day against Tableau's) for a weekly difference where monthly totals match, and to the tile's sort for a top-N tile that keeps different rows. It does not mark the dashboard verified.",
+      "expected_behavior": [
+        "The agent does not mark the dashboard verified",
+        "The agent reports the outcome as differs and lists each disagreeing tile with both values",
+        "For the weekly difference with matching monthly totals, the agent checks the model's week_start_day against the workbook's week start",
+        "For the top-N tile, the agent checks the tile's sort and limit",
+        "The agent says which tile matched (Total Revenue) and that only compared values count toward verified"
+      ],
+      "expected_skill": "omni-bi-import"
+    }
+  ]
+}
