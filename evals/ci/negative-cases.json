@@ -71,6 +71,11 @@
       "id": "n14",
       "question": "Migrate our Power BI reports from the old workspace to the new Premium capacity.",
       "kind": "hard"
+    },
+    {
+      "id": "n15",
+      "question": "Explain how the Open Semantic Interchange (Apache Ossie) spec models relationships compared to Cube.",
+      "kind": "conceptual"
     }
   ]
 }

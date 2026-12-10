@@ -245,3 +245,4 @@ Omni docs pages for each modeling topic: [docs-links.md](references/docs-links.m
 - omni-ai-optimizer — add AI context after building topics
 - omni-query — test new fields
 - omni-bi-import — translate another BI tool's model and dashboards; its branch runs merge through this skill
+- omni-ossie — export or import semantic models in Apache Ossie (OSI) format
