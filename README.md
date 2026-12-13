@@ -509,4 +509,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for contributor guidance, including skill
 
 ## License
 
-Apache 2.0
+Apache 2.0. See [LICENSE](LICENSE).
+
+## Disclaimer
+
+This plugin is provided "AS IS," without warranties of any kind, express or implied, and is not part of the Omni service or covered by any agreement with Omni unless that agreement expressly says otherwise. It provides instructions to AI agents Omni does not control, so you are responsible for reviewing and testing all output before production use and for maintaining backups. To the maximum extent permitted by law, Omni will not be liable for any indirect, incidental, special, consequential, or punitive damages, or any loss of profits, revenue, data, or goodwill, arising out of or relating to the plugin.
+
+Use of Omni is subject to the [Omni Terms of Use](https://omni.co/terms) and [Omni Privacy Policy](https://omni.co/privacy).
