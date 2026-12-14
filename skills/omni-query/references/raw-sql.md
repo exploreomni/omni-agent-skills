@@ -11,14 +11,16 @@ omni query run --body '{
   "query": {
     "modelId": "<model-id>",
     "fields": [],
-    "userEditedSQL": "select count(*) as cnt from ECOMM.ORDER_ITEMS"
+    "userEditedSQL": "select count(*) as cnt from ECOMM.ORDER_ITEMS",
+    "rewriteSql": false
   }
 }'
 ```
 
 - **`fields` must be present** (an array; may be empty `[]`); `table` is not needed. The SQL is authoritative — populated `fields`/`table` are ignored when `userEditedSQL` is set.
 - Runs against the model's **connection** — write warehouse-dialect SQL with fully-qualified names, not field references.
-- **`"rewriteSql": false`** runs your SQL verbatim (the default parses and re-emits it — re-quoting identifiers, aliasing projections into the `view.field` namespace). **`"dbtMode": true`** allows Jinja/dbt templating. (Both are camelCase; the `query` object is permissive, so a misspelled/snake_case key is silently dropped.)
+- `"rewriteSql": false` runs the SQL as written.
+- `"dbtMode": true` allows Jinja/dbt templating. Both keys are camelCase; the `query` object is permissive, so a misspelled or snake_case key is dropped with no error.
 - **Permission-gated:** the querier's role must permit manually-written SQL. Without it the job fails — `error_type: "FORBIDDEN"`, *"queries based on manually written SQL are restricted"* — returned as **HTTP 200 with the error in the job body**, not a 4xx.
 - **Access behavior:** raw SQL bypasses **all** model controls — object-level **access grants**, row-level **access filters**, and **always_where** — and is invisible to Viewer/Restricted Querier roles in a dashboard. It's the most permissive pathway; use only for ad-hoc reads by privileged users, and **strip it from any reused/dashboard query** (see [Using Job Results in a Dashboard](job-result-to-presentation.md#using-job-results-in-a-dashboard)).
 - **Row cap:** an unbounded raw query is capped at **50,000 rows** (the response returns 50,001 — the cap plus one truncation sentinel). The envelope `limit` is **not** applied to raw SQL; put `LIMIT` in the SQL itself to bound results.

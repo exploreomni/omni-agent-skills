@@ -273,7 +273,10 @@ A line/area series mark takes a `line` style object — `dash` makes it dotted. 
 **Projection as a ghost *column* (not a line).** The same run-rate calc works on a `barLine`/`column` chart: add the projected measure as a **second bar series** that **overlays** the actual at the same x (both from baseline 0; the ghost peeks above the shorter actual). Draw order = series-array order, so list the projected bar **first** (behind) and the solid actual **second** (front); give the ghost a translucent fill (e.g. 8-digit hex `"#94A3B8A6"` slate to match the gray "projected" convention) so only its run-rate *cap* shows above the actual partial bar.
 - **Two same-mark bar series default to STACK — you must force overlay** (classic compiler; on a layer chart they overlay and cannot be stacked without a Measure values fold, see [layers.md](layers.md)). `behaviors.stackMultiMark:false` is *not* enough: when an axis has ≥2 series of the same stackable mark (bar/area) and no explicit stack, the compiler defaults to `STACK`, so the ghost stacks *on top of* the actual (gray top = actual + projected) instead of overlapping. Set **`config.color._stack: "overlay"`** (enum: `group`/`stack`/`stack_percentage`/`overlay`) — the compiler returns that explicit value before falling through to the same-mark STACK default, and `OVERLAY` skips the stacking-field encodings so both bars draw from zero. Tell-tale of the bug: the dependent axis auto-scales to ~`actual+projected` instead of ~`projected`.
 - **Watch the anchor branch.** A run-rate projection table-calc (the `OMNI_OFFSET_MULTI`/`OMNI_FX_ROW`/`COUNT_A` "is-this-the-last-row" pattern) is typically non-null on the **last *two*** rows: the current month gets the projected value, and the **second-to-last** gets its *actual* value as an anchor — necessary so a projection **line** visibly connects from the last complete point. For a **column** overlay that anchor paints an unwanted ghost cap on the prior month. Strip it: the calc's outer `CASE` has the shape `CASE(isLastRow, projection, CASE(isSecondToLast, actual, null))` — replace `operand[2]` (the inner anchor `CASE`) with a `null` literal so only the current month projects.
-- A run-rate projection needs a date-extent measure (`max(timestamp)` cast through the session timezone, like `last_order_date`/`last_session_date`) **on the topic's own base view** — it can't reach a `max-date` measure on a view the topic doesn't join. **Select that measure into the query and hide it** (`resultConfig.hiddenColumns`), keeping it out of `visConfig.fields`/`series` so it isn't plotted — then the calc references a *selected* field. **Do NOT hand-set `allow_refs_to_unselected_fields:true`** to reference it while unselected — it's an **AI-SQL-gen-only marker**, not a hand-authoring knob: the SQL runs, but the calc shows `#ERROR — No such field … in query` and is **uneditable in the workbook formula editor** (the observable tell — set it, then open the tile's formula editor). Selecting the date **measure** does *not* change grain (it's an aggregate, not a `GROUP BY` key — confirm row count is unchanged); selecting a **dimension** or a new-join field *would* change grain/fan out, so reframe carefully.
+- A run-rate projection needs a date-extent measure (`max(timestamp)` cast through the session timezone, like `last_order_date`/`last_session_date`) **on the topic's own base view** — it can't reach a `max-date` measure on a view the topic doesn't join.
+  **Select that measure into the query** and give it no `series` entry, so the chart doesn't plot it — then the calc references a *selected* field.
+  Don't set `allow_refs_to_unselected_fields:true` by hand to reference it while unselected; only the parser sets it, on AI SQL-gen calcs. With it set by hand, the SQL runs, but the calc shows `#ERROR — No such field … in query` and won't open in the workbook formula editor.
+  Selecting the date **measure** does *not* change grain (it's an aggregate, not a `GROUP BY` key — confirm row count is unchanged); selecting a **dimension** changes grain, and a field from a newly joined view can duplicate rows.
 
 ### Small multiples (faceting)
 
@@ -541,11 +544,15 @@ Each tile's `visConfig` shows the persisted `chartType`, `fields`, and inner `vi
 
 ## resultConfig
 
-Optional field on `queryPresentation` controlling result display independent of the visualization. Commonly includes `columnOrder` (array), `hiddenColumns` (array), `columnWidths` (object of field → pixel width).
+Optional field on `queryPresentation` for the workbook's Results table settings, with the same keys as the omni-table inner config below.
+A dashboard table tile uses it in place of its own inner config when that config is empty or missing, `prefersChart` is `true`, and `resultConfig` has a `tableType`.
+When adding an inner config to such a tile, start from a copy of its `resultConfig`.
 
 ### Table display & conditional formatting
 
-**Table display and conditional formatting go in the omni-table's inner config** (`visConfig.visConfig.config`); a config placed in `resultConfig` is ignored with no error. To confirm a setup, write the table on a draft and read it back with `omni documents v2-get-draft`: the formatters come back under the inner `config`. The inner config carries: `tableType` (`"stretch"` fills the tile; default `"spreadsheet"` hugs left), `rowBanding` (`{enabled, bandSize}`), `hideIndexColumn`, `columnFormats` (`{ "<view.field>": { align: "left"|"right" } }`), and **`conditionalFormatters`**:
+**Table display and conditional formatting go in the omni-table's inner config** (`visConfig.visConfig.config`).
+To confirm a setup, write the table on a draft and read it back with `omni documents v2-get-draft`: the formatters come back under the inner `config`.
+The inner config takes: `tableType` (`"stretch"` fills the tile; default `"spreadsheet"` hugs left), `rowBanding` (`{enabled, bandSize}`), `hideIndexColumn`, `columnFormats` (`{ "<view.field>": { align: "left"|"right" } }`), `fieldVisibility` ([Hiding a column](#hiding-a-column)), `enablePagination` ([Paging a table](#paging-a-table)), and **`conditionalFormatters`**:
 
 ```jsonc
 // visConfig.visConfig = { visType: "omni-table", config: {
@@ -558,12 +565,82 @@ Optional field on `queryPresentation` controlling result display independent of 
   // reversed scale = reverse the `range`. Scale formatters take NO backgroundColor (source strips it).
   { "id": "days_high", "type": "single",
     "selection": { "type": "field", "field": "view.avg_days", "target": "view.avg_days" },
-    "rule":   { "type": "greater-than", "value": 5, "valueType": "number" },   // also less-than; valueType number|date|text
+    "rule":   { "type": "greater-than", "value": 5, "valueType": "number" },   // rule types: table below
     "format": { "backgroundColor": "#ffeeee", "color": "#990000", "fontWeight": "bold", "fontStyle": "italic" } }
 ] }
 ```
 
+`rule.type` must come from this table. The API stores any other name without an error, and that rule never matches, so no cell is formatted; check the colors in a rendered dashboard ([downloads.md](downloads.md)).
+
+| `valueType` | `rule.type` | Value keys |
+|---|---|---|
+| `number`, `date` | `equal-to`, `not-equal-to`, `greater-than`, `greater-than-or-equal-to`, `less-than`, `less-than-or-equal-to` | `value` |
+| `number`, `date` | `between`, `not-between` | `min`, `max` |
+| `number`, `date` | `null`, `not-null` | none |
+| `text` | `text-equal-to`, `text-not-equal-to`, `contains`, `does-not-contain`, `starts-with`, `ends-with` | `value` |
+| `text` | `empty`, `not-empty` | none |
+
+Text rules compare the cell's raw value, case-sensitive. To color a text column by value (buckets such as `0-30` and `31-60`), add one `text-equal-to` rule per value:
+
+```jsonc
+{ "id": "bucket_0_30", "type": "single",
+  "selection": { "type": "field", "field": "view.days_bucket", "target": "view.days_bucket" },
+  "rule":   { "type": "text-equal-to", "value": "0-30", "valueType": "text" },
+  "format": { "backgroundColor": "#e6f4ea" } },
+{ "id": "bucket_31_60", "type": "single",
+  "selection": { "type": "field", "field": "view.days_bucket", "target": "view.days_bucket" },
+  "rule":   { "type": "text-equal-to", "value": "31-60", "valueType": "text" },
+  "format": { "backgroundColor": "#fff4e5" } }
+```
+
 `selection.type` may be `field`, `row`, or `cellRange`; **`selection` carries both `field` and `target`** (same value for a field selection). With **`automaticVis: true`**, conditional formatting still renders as long as the formatters are in this inner `config`. The whole spec sits under `config`, on write and on read.
+
+### Hiding a column
+
+To keep a field in the query and off the table, set it to `false` under `fieldVisibility` in the inner config (`visConfig.visConfig.config`):
+
+```jsonc
+"visConfig": {
+  "chartType": "table",
+  "fields": ["order_items.created_at[month]", "order_items.total_revenue", "order_items.order_count", "revenue_per_order"],
+  "version": 0,
+  "visConfig": { "visType": "omni-table", "config": {
+    "fieldVisibility": { "order_items.order_count": false }
+  } }
+}
+```
+
+- A key is a field name as `query.fields` writes it, timeframe bracket included, or a calculation's `calc_name`.
+- A hidden dimension still groups and sorts the rows. On a pivoted table, a hidden measure is hidden under every pivot value.
+- The API stores any key without an error, and one that matches no field hides nothing. Check the columns in a PNG render ([downloads.md](downloads.md)).
+- A `csv` or `xlsx` download still includes the column: [downloads.md](downloads.md#hidden-columns).
+
+### Paging a table
+
+A table tile shows at most `limit` rows, and never more than 50,000. To let viewers page through the rest, set `enablePagination: true` in the inner config (`visConfig.visConfig.config`); it is off by default. `limit` is then the page size, and each page re-runs the query with `query.offset`.
+
+- Set `limit` so a page and the paging controls below it fit the tile; count the rows a PNG render shows ([downloads.md](downloads.md)). The paging controls are in the table footer, after the page's last row.
+- Sort on every dimension in `query.fields`, so pages don't overlap or skip rows.
+- A PNG or PDF download shows the rows that fit the tile and never the paging controls.
+
+```jsonc
+"prefersChart": false,
+"visConfig": {
+  "chartType": "table",
+  "fields": ["order_items.id", "order_items.status", "order_items.total_revenue"],
+  "version": 0,
+  "visConfig": { "visType": "omni-table", "config": { "enablePagination": true } }
+},
+"query": {
+  "fields": ["order_items.id", "order_items.status", "order_items.total_revenue"],
+  "limit": 25,
+  "sorts": [
+    { "column_name": "order_items.id", "sort_descending": false },
+    { "column_name": "order_items.status", "sort_descending": false }
+  ]
+  // plus the other required query fields
+}
+```
 
 ## aiConfig
 
