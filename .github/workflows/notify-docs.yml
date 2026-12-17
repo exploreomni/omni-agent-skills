@@ -1,8 +1,6 @@
 name: Notify Docs on Changes
 
 on:
-  release:
-    types: [published]
   push:
     branches: [main]
     paths:
@@ -10,21 +8,34 @@ on:
       - "**/*.mdc"
       - "!.github/**"
 
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
   notify:
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger mintlify-omni docs sync
+      # The docs pipeline plans from a merged PR, so find the PR of this push.
+      # `push` is used instead of `pull_request`, because `pull_request` runs
+      # for fork PRs can't read secrets.
+      - name: Find the merged PR
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NUMBER=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+            --jq 'map(select(.merged_at != null and .base.ref == "main")) | .[0].number // empty')
+          if [ -z "$NUMBER" ]; then
+            echo "::notice::No merged PR found for $GITHUB_SHA, so no docs request was sent."
+          fi
+          echo "number=$NUMBER" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger mintlify-omni docs generation
+        if: steps.pr.outputs.number != ''
         uses: peter-evans/repository-dispatch@ff45666b9427631e3450c54a1bcbee4d9ff4d7c0 # v3
         with:
           token: ${{ secrets.DOCS_REPO_TOKEN }}
           repository: exploreomni/mintlify-omni
-          event-type: skills-docs-update
-          client-payload: >-
-            {
-              "source": "skills",
-              "trigger": "${{ github.event_name == 'release' && 'release' || 'push' }}",
-              "release_tag": "${{ github.event.release.tag_name || '' }}",
-              "commit_sha": "${{ github.sha }}",
-              "before_sha": "${{ github.event.before || '' }}"
-            }
+          event-type: generate-docs
+          client-payload: '{"source": "omni-agent-skills", "pr_number": ${{ steps.pr.outputs.number }}}'
