@@ -72,6 +72,21 @@ omni models get-topic <modelId> "<topicName>" --branch-id <branchId>
 
 This returns the topic's full resolved field set, joined-view fields included. Search the response for the field name — present means it's queryable; absent means the view is joined but not exposed (add its `joins`/view entry). This is the authoritative exposure check: `validate` passes either way, and `generate-query` is unreliable for discovery (it proposes/hallucinates fields and lags branch edits).
 
+## Check the content a branch would break
+
+Run the content validator on the branch when a change removes, renames or redefines a field, view, topic or join that dashboards may use:
+
+```bash
+omni models content-validator-get <modelId> --branch-id <branchId> --content-filter-mode WITH_ISSUES --include-personal-folders true
+```
+
+- `content` lists each document with a broken query and that query's `issues`, such as `No such field "users.total_age"`. An empty `content` means none were found.
+- Documents in personal folders are checked only with `--include-personal-folders true`.
+- On a large model the validator may check references only; `--force-full-validation true` plans every query.
+- A branch run can leave out unpublished drafts. Check one by planning its queries with `branchId` (`omni-query`).
+- Run it again without `--branch-id` to see the issues main already has.
+- For a hub change, run it on each spoke: [Hub-and-spoke setups](editing-existing-files.md#hub-and-spoke-setups).
+
 ## Verify the field appears in the model
 
 ```bash

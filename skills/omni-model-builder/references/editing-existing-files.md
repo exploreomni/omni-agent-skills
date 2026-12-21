@@ -80,6 +80,7 @@ Each spoke validates the hub's views, relationships and topics against its own c
 
 1. Create the branch on the hub. Branches with the same name across the org's models form one org-wide branch, and the `create-branch` response carries its `model.orgBranchId`.
 2. Pass that id as each spoke's branch id: `omni models validate <spokeId> --branch-id <orgBranchId>`, or `branchId` in `omni query run`. This works for a spoke with no branch of its own.
+3. Check each spoke's dashboards with the hub branch's own id, the `model.id` from `create-branch`: `omni models content-validator-get <spokeId> --branch-id <hubBranchId> --content-filter-mode WITH_ISSUES --include-personal-folders true`. The validator returns 404 for the `orgBranchId`, and with the id of a spoke's own branch of that name it reports no issue from the hub's change.
 
 - A relationship in the hub's `relationships` file whose view a spoke lacks is a blocking `no_such_view_in_relationship` in that spoke, and it stops validation of every other object there. Put a join that only one topic uses in that topic's `relationships:`.
 - A hub topic whose `base_view` a spoke lacks is a blocking `topic_base_view_not_found` there. A joined view the spoke lacks is a warning, and the topic leaves it out.
