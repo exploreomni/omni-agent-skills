@@ -617,7 +617,7 @@ To keep a field in the query and off the table, set it to `false` under `fieldVi
 
 ### Paging a table
 
-A table tile shows at most `limit` rows, and never more than 50,000. To let viewers page through the rest, set `enablePagination: true` in the inner config (`visConfig.visConfig.config`); it is off by default. `limit` is then the page size, and each page re-runs the query with `query.offset`.
+A table tile shows at most `limit` rows, and never more than 50,000. To let viewers page through the rest, set `enablePagination: true` in the inner config (`visConfig.visConfig.config`); it is off by default. `limit` is then the page size (50,000 on a raw SQL tile, where `limit` does not apply), and each page re-runs the query with `query.offset`.
 
 - Set `limit` so a page and the paging controls below it fit the tile; count the rows a PNG render shows ([downloads.md](downloads.md)). The paging controls are in the table footer, after the page's last row.
 - Sort on every dimension in `query.fields`, so pages don't overlap or skip rows.
