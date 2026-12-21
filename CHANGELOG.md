@@ -6,6 +6,26 @@ Changelog tracking begins with the next release. Historical releases are not bac
 
 Since 1.11.0 both plugins share one version, held in `versions.json` and stamped into the manifests by CI. Entries below 1.11.0 use the older scheme, where the heading number belonged to whichever plugin that release was for — which is why those version numbers do not read in order.
 
+## [1.33.0] - 2026-12-21
+
+### omni-analytics
+
+_Summary: window measures (a `window:` block over other measures) and semi-additive measures (`semi_additive`), tested on live instances, plus what a LOD dimension compiles to._
+
+**Added**
+- **`omni-model-builder` — *Window measures*.** When to model one instead of a table calculation; the function must be the dialect's; never in a dimension.
+- **`omni-model-builder` — `window-measures.md`.** Shape, offset keys, validation, functions beyond `SUM` and `LAG`, query requirements, and a query view for history a filter removes.
+- **`omni-model-builder` evals.** A case for a reusable cumulative revenue measure.
+- **`omni-model-builder` — *Semi-additive measures*.** When to use `semi_additive` and `always_include`; `semi-additive-measures.md` has the shape and how rows are read.
+- **`omni-model-builder` — *What a LOD dimension compiles to*.** One subquery per LOD field; guard a comparison of two LOD sums; `cancel_query_filters` works on a LOD dimension.
+
+**Changed**
+- **`omni-model-builder`.** The Step 2 note sending every window to table calculations is replaced by the new section.
+- **`omni-model-builder` — aggregate tables.** Queries with a window measure can read one; never map a window or `semi_additive` measure.
+- **`omni-content-builder` — workbook model.** A window several tiles share is a window measure on the shared model.
+- **`omni-query`.** Points to a window measure's query requirements.
+- **`omni-model-builder` — `level-of-detail.md`.** A balance read on the last date uses `semi_additive` instead of hand-written `omni_dimensionalize()`.
+
 ## [1.32.1] - 2026-12-21
 
 ### omni-analytics
