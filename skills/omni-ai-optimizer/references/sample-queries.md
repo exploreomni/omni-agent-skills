@@ -50,14 +50,14 @@ sample_queries:
       base_view: sales_vs_returns       # the composite's name, not a view
       topic: sales_vs_returns           # the composite's name
       fields:
-        - "@_shared_dimensions_.reporting_date[month]"
-        - "@sales.order_items.total_sale_price"
-        - "@returns.order_items.count"
+        - "_shared_dimensions_.reporting_date[month]"
+        - "sales.order_items.total_sale_price"
+        - "returns.order_items.count"
 ```
 
-- Addresses: `@_shared_dimensions_.<name>`, `@_shared_views_.<view>.<field>`, and `@<member topic>.<view>.<field>` for a member topic's measure. Quote them: a plain YAML value can't start with `@`. Inside a calculation's `sql`, write `${@<member topic>.<view>.<field>}`.
-- Write the `@` on every field. Without it, a member-topic field is refused when you save, and any other field saves but fails when the sample query runs in a workbook, even when only one member topic has it. `omni query run` accepts the shorter forms; saved sample queries don't.
-- Saving a composite query from a workbook writes this same shape.
+- Addresses: `_shared_dimensions_.<name>`, `_shared_views_.<view>.<field>`, and `<member topic>.<view>.<field>` for a member topic's measure, in `fields`, `filters` and `sorts`.
+- A calculation needs the `@`: inside its `sql`, write `${@<member topic>.<view>.<field>}`.
+- Saving a composite query from a workbook writes these addresses with a leading `@`, and existing files may have it. Both spellings work; keeping or removing the `@`: `omni-model-builder` → `references/composite-topics.md`, *Composite addresses in model files*.
 
 ## Choosing sample queries
 

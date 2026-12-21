@@ -237,15 +237,17 @@ A query on a composite topic is planned as one query per member topic, and the r
 
 A table per member (the default). Each member's query is matched against that member topic's aggregate tables on its own, with the same rules as above, pins included. Declare the table on the member topic's base view, as above. It then serves both the member topic and any composite that includes it, and the join of the members' results still runs at query time.
 
-A table built from the composite's query. When the table holds the composite's own result, each member aggregated under its own always conditions and joined on the shared dimensions, declare the composite as the table's `topic:`. Map its fields by the names a composite query uses: `@_shared_dimensions_.<dimension>` for a shared dimension (with a timeframe on a date) and `@<member topic>.<view>.<field>` for each member's measures. `base_view:` is still required; name the members' base view.
+A table built from the composite's query. When the table holds the composite's own result, each member aggregated under its own always conditions and joined on the shared dimensions, declare the composite as the table's `topic:`. `base_view:` is still required; name the members' base view.
+
+Map its fields by composite address, without the `@`: `_shared_dimensions_.<dimension>` for a shared dimension (with a timeframe on a date) and `<member topic>.<view>.<field>` for each member's measures. A table already written with the `@` is valid too ([composite-topics.md](composite-topics.md#composite-addresses-in-model-files)).
 
 ```yaml
 materialized_query:
   fields:
-    "@_shared_dimensions_.reporting_date[date]": REPORTING_DATE
-    "@_shared_dimensions_.status": STATUS
-    "@sales_all.order_items.total_sale_price": ALL_TOTAL
-    "@sales_open.order_items.total_sale_price": OPEN_TOTAL
+    "_shared_dimensions_.reporting_date[date]": REPORTING_DATE
+    "_shared_dimensions_.status": STATUS
+    "sales_all.order_items.total_sale_price": ALL_TOTAL
+    "sales_open.order_items.total_sale_price": OPEN_TOTAL
   base_view: order_items
   topic: open_vs_all
 ```

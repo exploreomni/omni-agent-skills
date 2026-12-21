@@ -13,6 +13,7 @@ Docs: [Composite topics](https://docs.omni.co/modeling/topics/composite-topics) 
 - [Shared measures](#shared-measures)
 - [Topic-specific dimensions: `unrelated_dimension_handling`](#topic-specific-dimensions-unrelated_dimension_handling)
 - [Querying a composite](#querying-a-composite)
+- [Composite addresses in model files](#composite-addresses-in-model-files)
 - [Aggregate tables and composites](#aggregate-tables-and-composites)
 
 ## When to reach for a composite topic
@@ -61,7 +62,7 @@ shared_dimensions:
 | `unrelated_dimension_handling` | What a member topic's own dimensions (neither shared dimensions nor on a shared view) can do in a query: `filter_only` (default), `null_fill`, or `repeat`. Below. |
 | `always_join_all_topics` | By default only topics with selected fields are included in the join; `true` includes every member. |
 | `fields`, `ai_context`, `required_access_grants` | As on a regular topic. |
-| `sample_queries` | As on a regular topic, with `topic` and `base_view` both set to the composite's name and every field in its `@` form. The validator doesn't check them. Full reference: `references/sample-queries.md` in the `omni-ai-optimizer` skill. |
+| `sample_queries` | As on a regular topic, with `topic` and `base_view` both set to the composite's name; addresses as in [Composite addresses in model files](#composite-addresses-in-model-files). Full reference: `references/sample-queries.md` in the `omni-ai-optimizer` skill. |
 
 Constraints:
 
@@ -140,7 +141,7 @@ The request names the composite in `join_paths_from_topic_name` and carries no `
 | `@<topic>.<view>.<field>` | A measure of one member topic, or a filter on one member topic. |
 | `@_shared_measures_.<name>` | A shared measure. |
 
-Write the `@` form in queries. `omni query run` also accepts `<topic>.<view>.<field>`, a bare shared dimension name and an unambiguous `view.field`, and rewrites them to `@` addresses. Saved queries don't: sample queries and aggregate-table (`materialized_query`) fields need the `@` form. In model SQL, `${<topic>.<view>.<field>}` and `${@<topic>.<view>.<field>}` both resolve.
+Write the `@` in a query. `omni query run` also resolves an address without it. A dashboard tile's saved query and a calculation's field reference need it: without it the tile renders blank and the calculation fails. `get-topic` uses the `@` form.
 
 ```json
 {
@@ -165,6 +166,31 @@ Write the `@` form in queries. `omni query run` also accepts `<topic>.<view>.<fi
 - `omni models get-topic <modelId> <composite>` lists the composite's field surface with these addresses; fields consumed by a shared-dimension mapping are folded into the shared dimension.
 - The validation query for a new composite is one shared dimension plus one measure per member topic; confirm every member's measure comes back non-null for at least one row.
 - The field picker sorts member topics by the lowest view `display_order` in each, then by view label. The `topics:` list order only breaks ties, and a member topic's own `display_order` has no effect. To set the order, give each member topic's views a topic-scoped `display_order` (`views: { <view>: { display_order: 10 } }`) in a range no other member uses. `get-topic` on the composite lists the views in that order.
+
+## Composite addresses in model files
+
+In a model file, write the same addresses without the `@`:
+
+| Where | Example |
+|---|---|
+| A sample query's `fields`, `filters` and `sorts` | `_shared_dimensions_.reporting_date[month]`, `sales.order_items.total_sale_price` |
+| A query view's `query.fields` | `"_shared_views_.users.country": country` |
+| An aggregate table's `materialized_query.fields` | `"sales_all.order_items.total_sale_price": ALL_TOTAL` |
+| A shared measure's `sql` | `${returns.order_items.count}` |
+
+- Omni resolves each address to its `@` form: `get-topic` lists a sample query's fields with the `@`, and `yaml-get` returns the file as written.
+- A calculation in a sample query keeps the `@` in its `sql`: `OMNI_PERCENT_OF_TOTAL(${@sales.order_items.count})`.
+- Write a member topic's name as it is, spaces included (`Order Lines.order_items.count`).
+- A sample query also resolves a bare shared dimension name (`reporting_date[month]`) and a `view.field` that one member topic alone has. Write the full address in new files.
+- A query view on a composite sets `base_view: ""` and declares every column under `dimensions:`.
+
+### Files that already use `@`
+
+Both spellings are valid, and one file can mix them.
+
+- When editing something else in the file, leave its addresses as they are.
+- To remove the `@`, delete it from the start of each address in the four places above and keep it inside every calculation's `sql`. `get-topic` then lists the same `@` fields as before, and a query view returns the same rows.
+- An address that starts with `@` needs quotes in YAML; the quotes can stay once the `@` is gone.
 
 ## Aggregate tables and composites
 
