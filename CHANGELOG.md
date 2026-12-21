@@ -10,16 +10,15 @@ Since 1.11.0 both plugins share one version, held in `versions.json` and stamped
 
 ### omni-analytics
 
-_Summary: `omni-model-builder` leaves base dimensions as stored, covers what a hub change does to each spoke and how to check it on the org-wide branch, says where new topic and view files land, adds a content check to branch testing, and adds filter and parameter notes._
+_Summary: `omni-model-builder` leaves base dimensions as stored, says where new topic and view files land, adds a content check to branch testing, and adds filter and parameter notes._
 
 **Added**
-- **`omni-model-builder` — *Hub-and-spoke setups*.** Validate every spoke through the `orgBranchId`; the hub writes that break a spoke, `ignored_views`, and branch deltas.
-- **`omni-model-builder` — *Check the content a branch would break*.** Run the content validator on a branch; on an org-wide branch, once per model's branch id for each spoke, and plan the saved queries when hub and spoke changes overlap.
+- **`omni-model-builder` — *Check the content a branch would break*.** Run the content validator on a branch before shipping a change that removes, renames or redefines something.
 - **`omni-model-builder` — *File names*, *Why the whole file*.** Topics land under their `group_label` folder, a folder renames a new view, and Omni reformats stored files.
 - **`omni-model-builder` — *Writing Topics*, *Cross-View Fields in Views*.** An empty join is `{}`; a pass-through fact join brings broken fields.
 - **`omni-model-builder` — *Extended Views*.** A role view inherits schema, table and fields from `extends:`; write only what differs.
 - **`omni-model-builder` — *YAML filter syntax*, *Parameters*.** `not:` keeps NULL rows; `max` on a boolean.
-- **`omni-model-builder` evals.** Case 18: 'Unknown' for null states goes in a new dimension. Case 19: a hub topic whose base table one spoke lacks.
+- **`omni-model-builder` evals.** Case 18: 'Unknown' for null states goes in a new dimension.
 
 **Changed**
 - **`omni-model-builder` — *Understanding Schema Layer vs Extension Layer*, *Topic-Scoped View Definitions*.** No `sql:` on a base dimension; a value change goes in a new dimension.

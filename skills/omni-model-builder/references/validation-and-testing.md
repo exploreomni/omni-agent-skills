@@ -85,7 +85,6 @@ omni models content-validator-get <modelId> --branch-id <branchId> --content-fil
 - On a large model the validator may check references only; `--force-full-validation true` plans every query.
 - A branch run can leave out unpublished drafts. Check one by planning its queries with `branchId` (`omni-query`).
 - Run it again without `--branch-id` to see the issues main already has.
-- For a hub change, run it on each spoke: [Hub-and-spoke setups](editing-existing-files.md#hub-and-spoke-setups).
 
 ## Verify the field appears in the model
 
