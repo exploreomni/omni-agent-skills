@@ -6,6 +6,23 @@ Changelog tracking begins with the next release. Historical releases are not bac
 
 Since 1.11.0 both plugins share one version, held in `versions.json` and stamped into the manifests by CI. Entries below 1.11.0 use the older scheme, where the heading number belonged to whichever plugin that release was for — which is why those version numbers do not read in order.
 
+## [1.32.7] - 2026-12-21
+
+### omni-analytics
+
+_Summary: `omni-model-builder` documents every `join_type`, says where a query view needs `topic:` and what to rule out before a `sql:` view; `omni-content-builder` says which workbook changes lock Restricted Queriers out of a topic._
+
+**Added**
+- **`omni-model-builder` — *Join types*, *Directional joins*, *Cross joins*.** What each `join_type` keeps; a `cross` join under a composite finds missing combinations.
+- **`omni-model-builder` — *Query views*.** `topic:` is optional in the shared model and required in a workbook model.
+- **`omni-model-builder` — *Before writing a `sql:` view*.** The modeled forms to rule out first.
+- **`omni-model-builder` — *Yes/no flags from line conditions*.** One row per order from same-view `count_distinct` measures, flagged with `groups`.
+- **`omni-content-builder` — *Fields a topic filters or joins on*.** A workbook change to one refuses a Restricted Querier's queries on that topic.
+
+**Fixed**
+- **`omni-model-explorer` — *Key Concepts*.** The `join_type` list adds `left_right`, `right_left` and `cross`.
+- **`omni-model-builder` — *Query view examples*.** A shared `query:` view no longer "needs a topic".
+
 ## [1.32.1] - 2026-12-21
 
 ### omni-analytics

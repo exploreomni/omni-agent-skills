@@ -68,6 +68,26 @@ omni models yaml-create <draftWorkbookModelId> --body '{
 
 > **The YAML you write here is ordinary model YAML — don't improvise it.** For the exact shape of dimensions, measures (incl. **filtered measures** like a count over a boolean flag), aggregate types, formats, and topics, follow **`omni-model-builder`** → `references/modelParameters.md`, and for filter conditions `references/yaml-filter-syntax.md`. A filtered measure's `filters:` value is always an **operator object** (`{ is: true }`, `{ greater_than: 100 }`), never a bare scalar — `is_flag: true` and `status: "complete"` are rejected as invalid filter specs.
 
+## Fields a topic filters or joins on
+
+Omni refuses every query a Restricted Querier runs on a topic when the workbook model changes the `sql` of a field that topic uses in `access_filters`, `always_where_sql`, `always_where_filters` or a join condition:
+
+```
+WORKBOOK models with changes to a field used by a topic access filter (topic: order_items, field: users.state) are restricted.
+```
+
+- The message names the use: `access filter`, `always_where` or `join condition`.
+- A topic that one of the workbook's `query:` views names with `topic:` is checked too.
+- The check is per topic. A topic that doesn't filter or join on the changed field still runs, even if it joins the same view.
+- Admins' queries aren't checked. To see the refusal, plan the query (`"planOnly": true`) with `userId` set to a Restricted Querier (`omni-query` → `references/request-options.md`).
+
+A Restricted Querier's queries on the topic still run with any of these in the workbook:
+- a `label` or `description` on the field
+- a new field that reads it, such as `sql: ${users.state}`
+- two `query:` views with `topic:` joined in a workbook topic (a workbook query view needs `topic:`: `omni-model-builder` → `references/query-views.md`)
+- a composite topic in the workbook
+- `primary_key: true` on a view that has none (stored as the view's `custom_compound_primary_key_sql`)
+
 ## Building a tile that *queries* a workbook-model field
 
 v2 tile queries carry **no `modelId`** — the server anchors each tile to the draft's workbook model, so the field just has to exist in that model before the tile references it. The order is fixed:
