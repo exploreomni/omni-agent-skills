@@ -68,7 +68,7 @@ omni models yaml-create --schema  # Print the body's JSON schema + a filled exam
 
 > Always work in a branch — never write directly to production — and first check you *can* branch. Branching requires full-model access. Run `omni whoami whoami --model-id <modelId>`: `QUERY_FULL_MODEL` present → you can create a branch (and `UPDATE` present → you can merge/promote it, else open a PR / request a merge); absent → you can't branch — a one-off field belongs in the document's workbook model instead (`omni-content-builder` → *Updating a Dashboard's Model*). Full permission→capability map: `omni-admin` → Model Roles & Caller Access.
 
-> [Hub-and-spoke](references/editing-existing-files.md#hub-and-spoke-setups): write to the model ID you were given.
+> [Hub-and-spoke and shared extensions](references/hub-and-spoke.md): write to the model ID you were given, and check a hub change in every spoke before it merges.
 
 ### Step 0: Create a Branch
 
@@ -82,7 +82,7 @@ The response `model.id` is your `branchId` — a UUID you'll pass to all subsequ
 omni models list --include activeBranches
 ```
 
-> Shared extensions: pair the extension's ID with a branch from `omni models list --base-model-id <extensionId> --model-kind BRANCH`, else [the shared model's branch](references/editing-existing-files.md#branches-of-a-shared-extension).
+> Shared extensions: pair the extension's ID with a branch from `omni models list --base-model-id <extensionId> --model-kind BRANCH`, else [the shared model's branch](references/hub-and-spoke.md#branches-of-a-shared-extension).
 
 > On a git-connected model, never hand-edit model YAML in git. Author through Omni on a branch and ship with `omni models commit` (Step 3); Omni's next sync deletes model files that exist only in git. Files that aren't model content (OWNERS, CI config, docs) can be committed directly: [git-connected-models.md](references/git-connected-models.md).
 

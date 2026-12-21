@@ -6,6 +6,21 @@ Changelog tracking begins with the next release. Historical releases are not bac
 
 Since 1.11.0 both plugins share one version, held in `versions.json` and stamped into the manifests by CI. Entries below 1.11.0 use the older scheme, where the heading number belonged to whichever plugin that release was for — which is why those version numbers do not read in order.
 
+## [1.32.9] - 2026-12-21
+
+### omni-analytics
+
+_Summary: `omni-model-builder` gets one reference for hub-and-spoke models and shared extensions: how to tell which setup a model is in, what a hub change breaks in a spoke, and how to stage, check and merge a change on an org-wide branch._
+
+**Added**
+- **`omni-model-builder` — `hub-and-spoke.md`, *Which setup am I in*.** Tell a spoke, a hub, a shared extension and a single shared model apart from the `model` file and `omni models list`.
+- **`omni-model-builder` — *What a hub change does to a spoke*.** The hub writes that break a spoke whose database lacks a table, and `ignored_views`.
+- **`omni-model-builder` — *Stage one org-wide branch*, *Check every spoke*, *Merge the hub first*.** One branch name across the models, checks through the `orgBranchId`, the content validator per model, and merge order.
+- **`omni-model-builder` evals.** Case 19: a hub topic whose base table one spoke lacks.
+
+**Changed**
+- **`omni-model-builder` — *Branches of a shared extension*.** Moved here from `editing-existing-files.md`; `usesIsolatedBranches` in `omni models list` says whether an extension has its own branches.
+
 ## [1.32.1] - 2026-12-21
 
 ### omni-analytics
