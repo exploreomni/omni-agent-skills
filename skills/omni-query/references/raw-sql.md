@@ -19,7 +19,7 @@ omni query run --body '{
 
 - **`fields` must be present** (an array; may be empty `[]`); `table` is not needed. The SQL is authoritative — populated `fields`/`table` are ignored when `userEditedSQL` is set.
 - Runs against the model's **connection** — write warehouse-dialect SQL with fully-qualified names, not field references.
-- `"rewriteSql": false` runs the SQL as written.
+- `"rewriteSql": false` runs the SQL as written. Without it, Omni parses and re-emits the SQL, which re-quotes identifiers and aliases projections into the `view.field` namespace.
 - `"dbtMode": true` allows Jinja/dbt templating. Both keys are camelCase; the `query` object is permissive, so a misspelled or snake_case key is dropped with no error.
 - **Permission-gated:** the querier's role must permit manually-written SQL. Without it the job fails — `error_type: "FORBIDDEN"`, *"queries based on manually written SQL are restricted"* — returned as **HTTP 200 with the error in the job body**, not a 4xx.
 - **Access behavior:** raw SQL bypasses **all** model controls — object-level **access grants**, row-level **access filters**, and **always_where** — and is invisible to Viewer/Restricted Querier roles in a dashboard. It's the most permissive pathway; use only for ad-hoc reads by privileged users, and **strip it from any reused/dashboard query** (see [Using Job Results in a Dashboard](job-result-to-presentation.md#using-job-results-in-a-dashboard)).
