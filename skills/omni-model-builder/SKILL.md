@@ -168,7 +168,7 @@ measures:
 
 ### Understanding Schema Layer vs Extension Layer
 
-Give a base dimension, one the schema layer generates from a column, only keys that leave its values unchanged, such as `label` or `hidden`, never `sql:`; it keeps its schema-layer type. A change to its values, such as replacing nulls, goes in a new dimension: [Changing the values of a base dimension](references/model-layers.md#changing-the-values-of-a-base-dimension). When a column has no schema-layer base dimension yet, refresh the schema first. Examples and `yaml-get --mode` read-back: [model-layers.md](references/model-layers.md#understanding-schema-layer-vs-extension-layer).
+Your extension YAML can override a schema-layer field of the same name, and the field keeps its schema-layer type; when a column has no schema-layer base dimension yet, refresh the schema first. A change to a base dimension's values goes in a new dimension. Examples, that rule and `yaml-get --mode` read-back: [model-layers.md](references/model-layers.md#understanding-schema-layer-vs-extension-layer).
 
 ### Dimension Parameters
 

@@ -19,7 +19,7 @@ _Summary: `omni-model-builder` leaves base dimensions as stored, adds a content 
 - **`omni-model-builder` — *YAML filter syntax*, *Parameters*.** `not:` keeps NULL rows; `max` on a boolean.
 
 **Changed**
-- **`omni-model-builder` — *Schema Layer vs Extension Layer*.** No `sql:` on a base dimension; a value change goes in a new dimension (eval case 18).
+- **`omni-model-builder` — *Changing the values of a base dimension*.** No `sql:` on a base dimension; a value change goes in a new dimension (eval case 18).
 
 **Fixed**
 - **`omni-model-builder` — *Cross-View Fields in Views*.** A field joined only through a topic's `relationships:` fails validation.

@@ -74,7 +74,7 @@ This returns the topic's full resolved field set, joined-view fields included. S
 
 ## Check the content a branch would break
 
-Run the content validator on the branch when a change removes, renames or redefines a field, view, topic or join that dashboards may use:
+Run the [content validator](https://docs.omni.co/api/content-validator.md) on the branch when a change removes, renames or redefines a field, view, topic or join that dashboards may use:
 
 ```bash
 omni models content-validator-get <modelId> --branch-id <branchId> --content-filter-mode WITH_ISSUES --include-personal-folders true
