@@ -20,7 +20,8 @@ _Summary: `omni-content-builder` documents table paging, hiding a table column, 
 **Fixed**
 - **`omni-content-builder` — *Table display & conditional formatting*.** Lists every valid `rule.type`. The API stores an unknown type with no error, and that rule never matches.
 - **`omni-content-builder` — *Text & AI tile config*.** A label starting with `#` renders as a heading; start it with `＃` (U+FF03) to show the sign.
-- **`omni-content-builder` — *resultConfig*; `omni-query` — *Validation rules and gotchas*.** `resultConfig` stores the workbook's Results table settings, which a table tile uses only when it has no table config of its own; an X/Y chart draws only the fields in `series`.
+- **`omni-content-builder` — *resultConfig*.** `resultConfig` stores the workbook's Results table settings, which a table tile uses only when it has no table config of its own.
+- **`omni-query` — *Validation rules and gotchas*.** Hide a referenced field's column with `fieldVisibility`; an X/Y chart draws a selected field only when `series` or `foldedFields` names it.
 - **`omni-query` — *Deploying filters in a document*.** An inline `view_query` keeps its `limit`; removed `by_query`, which Omni doesn't store.
 - **`omni-query` — *Running Raw SQL*.** Send `rewriteSql: false` with every raw SQL query so it runs as written.
 

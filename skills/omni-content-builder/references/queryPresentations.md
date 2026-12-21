@@ -172,7 +172,7 @@ There is no `query.visConfig` in v2 — the v1 `{ "chartType": … }` hint is no
 
 ### Raw-SQL tiles
 
-A raw-SQL tile is a regular **`type: "query"` tile with `userEditedSQL` set** — *not* a `type: "sql"` content item (that is a different kind and renders as "Unknown content item type" on a dashboard). Put the SQL in `userEditedSQL`; `table` is ignored (the SQL is authoritative). Optionally add `"rewriteSql": false` to run it verbatim or `"dbtMode": true` for Jinja/dbt templating (see **`omni-query`** → *Running Raw SQL* for behavior, the permission gate, and the row cap).
+A raw-SQL tile is a regular **`type: "query"` tile with `userEditedSQL` set** — *not* a `type: "sql"` content item (that is a different kind and renders as "Unknown content item type" on a dashboard). Put the SQL in `userEditedSQL`; `table` is ignored (the SQL is authoritative). Add `"rewriteSql": false` so it runs as written; `"dbtMode": true` allows Jinja/dbt templating (see **`omni-query`** → *Running Raw SQL* for behavior, the permission gate, and the row cap).
 
 **Two render requirements** — without either, the tile shows "Item missing":
 - a real `visConfig` (e.g. the `omni-table` table shape), and
