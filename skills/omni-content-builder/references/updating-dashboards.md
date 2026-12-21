@@ -148,8 +148,10 @@ The CLI rejects `--body` combined with any shorthand flag (`--name`, `--summary`
 Edits live on a draft, so rollback is trivial — the published document is never touched:
 
 ```bash
-omni documents discard-draft <identifier>     # targets the MAIN draft
+omni documents discard-draft <identifier>     # the main draft
 ```
+
+For a branch-bound draft, see [Discarding a branch-bound draft](branch-bound-drafts.md#discarding-a-branch-bound-draft).
 
 - If a patch fails validation, make **one corrected retry at most**, then discard the draft and report the exact error and what was preserved (everything — the published doc is unchanged).
 - Do not probe with repeated filter syntaxes, and do not fall back to `omni unstable documents-import` — import creates a *new* document.
