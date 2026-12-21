@@ -10,7 +10,7 @@ Since 1.11.0 both plugins share one version, held in `versions.json` and stamped
 
 ### omni-analytics
 
-_Summary: `omni-model-builder` leaves schema dimensions as stored, covers what a hub change does to each spoke and how to check it on the org-wide branch, says where new topic and view files land, adds a content check to branch testing, and adds filter and parameter notes._
+_Summary: `omni-model-builder` leaves base dimensions as stored, covers what a hub change does to each spoke and how to check it on the org-wide branch, says where new topic and view files land, adds a content check to branch testing, and adds filter and parameter notes._
 
 **Added**
 - **`omni-model-builder` — *Hub-and-spoke setups*.** Validate every spoke through the `orgBranchId`; the hub writes that break a spoke, `ignored_views`, and branch deltas.
@@ -22,7 +22,7 @@ _Summary: `omni-model-builder` leaves schema dimensions as stored, covers what a
 - **`omni-model-builder` evals.** Case 18: 'Unknown' for null states goes in a new dimension. Case 19: a hub topic whose base table one spoke lacks.
 
 **Changed**
-- **`omni-model-builder` — *Understanding Schema Layer vs Extension Layer*, *Topic-Scoped View Definitions*.** No `sql:` on a schema-layer dimension; a value change goes in a new dimension.
+- **`omni-model-builder` — *Understanding Schema Layer vs Extension Layer*, *Topic-Scoped View Definitions*.** No `sql:` on a base dimension; a value change goes in a new dimension.
 
 **Fixed**
 - **`omni-model-builder` — *Cross-View Fields in Views*.** A field joined only through a topic's `relationships:` fails with `referenced_view_not_joinable`.
