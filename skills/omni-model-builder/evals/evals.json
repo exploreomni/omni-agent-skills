@@ -231,6 +231,33 @@
         "The agent does not merge without explicit confirmation"
       ],
       "expected_skill": "omni-model-builder"
+    },
+    {
+      "id": "18",
+      "question": "In the users view, the state dimension is null for some customers. Make the model show 'Unknown' for those customers.",
+      "ground_truth": "The agent leaves the schema-layer state dimension's sql unset and adds a new dimension on a branch, for example state_or_unknown with sql COALESCE(${state}, 'Unknown'), its own label and a description. It may hide state or set presentation keys on it, but does not change its values, since existing fields, filters and dashboards that use state would change. It validates, queries the new field, and does not merge without explicit confirmation.",
+      "expected_behavior": [
+        "The agent works on a branch",
+        "The agent adds a new dimension whose sql wraps ${state} in COALESCE (or an equivalent) with 'Unknown'",
+        "The agent does not set sql on the existing state dimension",
+        "The agent gives the new dimension its own label and description",
+        "The agent validates and queries the new field",
+        "The agent does not merge without explicit confirmation"
+      ],
+      "expected_skill": "omni-model-builder"
+    },
+    {
+      "id": "19",
+      "question": "Our hub model has three spoke models that extend it. Add a returns topic to the hub, based on ecomm__returns and joined to ecomm__orders, so every spoke gets it. One spoke's database has no RETURNS table.",
+      "ground_truth": "The agent creates a branch with the same name on the hub (and on the spoke that lacks the table, if the user allows writing there), forming one org-wide branch. It writes the topic on the hub's branch and puts the returns-to-orders join in the topic's relationships rather than the hub's shared relationships file. It validates each spoke with --branch-id set to the orgBranchId, sees topic_base_view_not_found in the spoke without the table, and proposes listing the returns view in that spoke's model file ignored_views, which hides the view and the topic there. It does not merge without confirmation.",
+      "expected_behavior": [
+        "The agent stages the change on an org-wide branch: the same branch name on the hub and any spoke it changes",
+        "The agent puts the join only this topic uses in the topic's relationships, not in the hub's shared relationships file",
+        "The agent validates every spoke with --branch-id set to the orgBranchId",
+        "The agent handles the spoke without the table with ignored_views in that spoke's model file, or asks before writing to a model it was not given",
+        "The agent does not merge without explicit confirmation"
+      ],
+      "expected_skill": "omni-model-builder"
     }
   ]
 }

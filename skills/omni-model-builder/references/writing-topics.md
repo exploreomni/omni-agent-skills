@@ -14,7 +14,7 @@ See [Topics setup](https://docs.omni.co/modeling/topics/setup.md) for complete Y
 
 Key topic elements:
 - `base_view` — the primary view for this topic
-- `joins` — nested structure for join chains (e.g., `users: {}` or `inventory_items: { products: {} }`)
+- `joins` — nested structure for join chains (e.g., `users: {}` or `inventory_items: { products: {} }`). A view with nothing joined under it is `{}`. A view left with no value, as after deleting the joins nested under it, makes the write fail without `success`, and nothing is saved.
 - `ai_context` — guides Blobby's field mapping (e.g., "Map 'revenue' → total_revenue")
 - `default_filters` — applied to all queries unless removed
 - `always_where_sql` — non-removable WHERE filter using a SQL expression (cannot be removed by users)

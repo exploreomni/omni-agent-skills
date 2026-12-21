@@ -68,7 +68,7 @@ omni models yaml-create --schema  # Print the body's JSON schema + a filled exam
 
 > Always work in a branch — never write directly to production — and first check you *can* branch. Branching requires full-model access. Run `omni whoami whoami --model-id <modelId>`: `QUERY_FULL_MODEL` present → you can create a branch (and `UPDATE` present → you can merge/promote it, else open a PR / request a merge); absent → you can't branch — a one-off field belongs in the document's workbook model instead (`omni-content-builder` → *Updating a Dashboard's Model*). Full permission→capability map: `omni-admin` → Model Roles & Caller Access.
 
-> [Hub-and-spoke](references/editing-existing-files.md#hub-and-spoke-setups): write to the model ID you were given.
+> [Hub-and-spoke](references/editing-existing-files.md#hub-and-spoke-setups): write to the model ID you were given, and validate a hub change in every spoke through the org-wide branch.
 
 ### Step 0: Create a Branch
 
@@ -165,7 +165,7 @@ measures:
 
 ### Understanding Schema Layer vs Extension Layer
 
-Your extension YAML can override a schema-layer field of the same name, and the field keeps its schema-layer type; when a column has no schema-layer base dimension yet, refresh the schema first. Examples and `yaml-get --mode` read-back: [model-layers.md](references/model-layers.md#understanding-schema-layer-vs-extension-layer).
+Give a schema-layer dimension only keys that leave its values unchanged, such as `label` or `hidden`, never `sql:`; it keeps its schema-layer type. A change to its values, such as replacing nulls, goes in a new dimension: [Changing the values of a schema dimension](references/model-layers.md#changing-the-values-of-a-schema-dimension). When a column has no schema-layer base dimension yet, refresh the schema first. Examples and `yaml-get --mode` read-back: [model-layers.md](references/model-layers.md#understanding-schema-layer-vs-extension-layer).
 
 ### Dimension Parameters
 
