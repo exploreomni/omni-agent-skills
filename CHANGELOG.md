@@ -14,7 +14,7 @@ _Summary: `omni-model-builder` leaves schema dimensions as stored, covers what a
 
 **Added**
 - **`omni-model-builder` — *Hub-and-spoke setups*.** Validate every spoke through the `orgBranchId`; the hub writes that break a spoke, `ignored_views`, and branch deltas.
-- **`omni-model-builder` — *Check the content a branch would break*.** Run the content validator on a branch; for a hub change, on each spoke with the hub branch's id.
+- **`omni-model-builder` — *Check the content a branch would break*.** Run the content validator on a branch; on an org-wide branch, once per model's branch id for each spoke, and plan the saved queries when hub and spoke changes overlap.
 - **`omni-model-builder` — *File names*, *Why the whole file*.** Topics land under their `group_label` folder, a folder renames a new view, and Omni reformats stored files.
 - **`omni-model-builder` — *Writing Topics*, *Cross-View Fields in Views*.** An empty join is `{}`; a pass-through fact join brings broken fields.
 - **`omni-model-builder` — *Extended Views*.** A role view inherits schema, table and fields from `extends:`; write only what differs.
