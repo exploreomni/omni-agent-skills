@@ -21,7 +21,7 @@ _Summary: `omni-model-builder` leaves schema dimensions as stored, documents eve
 - **`omni-model-builder` — *Hub-and-spoke setups*.** Validate every spoke through the `orgBranchId`; the hub writes that break a spoke, `ignored_views`, and branch deltas.
 - **`omni-model-builder` — *Yes/no flags from line conditions*.** One row per order from same-view `count_distinct` measures, flagged with `groups`.
 - **`omni-model-builder` — *File names*, *Why the whole file*.** Topics land under their `group_label` folder, a folder renames a new view, and Omni reformats stored files.
-- **`omni-model-builder` — *Writing Topics*, *Cross-View Fields in Views*, *Querying a composite*.** An empty join is `{}`; a pass-through fact join brings broken fields; `@<topic>` takes spaces.
+- **`omni-model-builder` — *Writing Topics*, *Cross-View Fields in Views*.** An empty join is `{}`; a pass-through fact join brings broken fields.
 - **`omni-model-builder` — *Extended Views*.** A role view inherits schema, table and fields from `extends:`; write only what differs.
 - **`omni-model-builder` evals.** Case 18: 'Unknown' for null states goes in a new dimension. Case 19: a hub topic whose base table one spoke lacks.
 
@@ -32,7 +32,8 @@ _Summary: `omni-model-builder` leaves schema dimensions as stored, documents eve
 - **`omni-model-builder` — *Cross-View Fields in Views*.** A field joined only through a topic's `relationships:` fails with `referenced_view_not_joinable`.
 - **`omni-model-explorer` — *Key Concepts*.** The `join_type` list adds `left_right`, `right_left` and `cross`.
 - **`omni-model-builder` — *Query view examples*.** A shared `query:` view no longer "needs a topic".
-- **`omni-model-builder` — *Querying a composite*; `omni-ai-optimizer` — *Composite topic sample queries*.** The `@` is optional in sample queries, query views and aggregate tables too.
+- **`omni-model-builder` — *Composite addresses in model files*; `omni-ai-optimizer` — *Composite topic sample queries*.** Model files write composite addresses without the `@`; a calculation keeps it, and files that have it stay valid.
+- **`omni-query` — *Composite topics*.** A dashboard tile's saved query and a calculation's field reference need the `@`; a tile's query also needs a `table`.
 
 ## [1.32.1] - 2026-12-21
 

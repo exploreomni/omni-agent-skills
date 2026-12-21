@@ -76,7 +76,7 @@ omni models get-topic <modelId> <topicName>
 
 The response is `{success, topic}`; every field is under `topic`. Run `omni models get-topic --schema` for the field list.
 
-A composite topic's fields are addressed as `@_shared_dimensions_.<name>`, `@_shared_views_.<view>.<field>`, and `@<topic>.<view>.<field>`.
+A composite topic's fields are addressed as `@_shared_dimensions_.<name>`, `@_shared_views_.<view>.<field>`, and `@<topic>.<view>.<field>`. Model files may write the same addresses without the `@`.
 
 ### Step 4: Read the Model YAML
 
