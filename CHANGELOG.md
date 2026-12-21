@@ -10,13 +10,14 @@ Since 1.11.0 both plugins share one version, held in `versions.json` and stamped
 
 ### omni-analytics
 
-_Summary: window measures (a `window:` block over other measures) and semi-additive measures (`semi_additive`), tested on live instances._
+_Summary: window measures (a `window:` block over other measures) and semi-additive measures (`semi_additive`), tested on live instances, plus what a LOD dimension compiles to._
 
 **Added**
 - **`omni-model-builder` — *Window measures*.** When to model one instead of a table calculation; the function must be the dialect's; never in a dimension.
 - **`omni-model-builder` — `window-measures.md`.** Shape, offset keys, validation, functions beyond `SUM` and `LAG`, query requirements, and a query view for history a filter removes.
 - **`omni-model-builder` evals.** A case for a reusable cumulative revenue measure.
 - **`omni-model-builder` — *Semi-additive measures*.** When to use `semi_additive` and `always_include`; `semi-additive-measures.md` has the shape and how rows are read.
+- **`omni-model-builder` — *What a LOD dimension compiles to*.** One subquery per LOD field; guard a comparison of two LOD sums; `cancel_query_filters` works on a LOD dimension.
 
 **Changed**
 - **`omni-model-builder`.** The Step 2 note sending every window to table calculations is replaced by the new section.
