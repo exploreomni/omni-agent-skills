@@ -51,16 +51,16 @@ Omni adds a join only when the query, or the topic's always-where conditions, us
 
 ### Cross joins
 
-A `cross` join pairs every row of one view with every row of another. Use it to find what is missing: list every combination that should exist, then lay the fact against that grid, so combinations with no fact rows appear with null measures. In the example, each warehouse should be counted in every count run of its company. The `count_grid` topic lists every warehouse and run pair, and the `count_lines` topic is the fact, one row per count taken.
+A `cross` join pairs every row of one view with every row of another. Use it to find what is missing: list every combination that should exist, then compare the rows that do exist to that list, so a combination with no rows appears with null measures. In the example, each warehouse should be counted in every count run of its company. The `expected_counts` topic lists every warehouse and run pair that should exist, and the `count_lines` topic has one row per count taken.
 
-The grid:
+List every pair that should exist:
 
 - Omni drops `on_sql` from a `cross` relationship when it saves. Pair rows within a key, here the company, in the relationship's [`where_sql`](https://docs.omni.co/modeling/relationships/parameters/where-sql.md).
-- `join_type: inner` with the key match in `on_sql` returns the same grid.
+- `join_type: inner` with the key match in `on_sql` returns the same pairs.
 - Set `relationship_type: many_to_many`, on the `inner` form too. With `many_to_one`, a measure on `warehouses` counts each warehouse once per run.
 
 ```yaml
-# count_grid.topic
+# expected_counts.topic
 base_view: warehouses
 
 relationships:
@@ -74,23 +74,25 @@ joins:
   count_runs: {}
 ```
 
-The fact against the grid: a composite topic over the two topics, with both keys as shared dimensions ([composite-topics.md](composite-topics.md)). Each member topic is aggregated on its own and the results are joined with a FULL OUTER JOIN on the keys, so a pair with no `count_lines` rows comes back with null measures. Set `always_join_all_topics: true`: by default a composite queries only the member topics whose fields are selected, so a query for `count_lines` measures alone would skip the grid and miss the uncounted pairs.
+Compare the counts taken to that list: a composite topic over the two topics, with both keys as shared dimensions ([composite-topics.md](composite-topics.md)). Each member topic is aggregated on its own and the results are joined with a FULL OUTER JOIN on the keys, so a pair with no `count_lines` rows comes back with null measures.
+
+Set `always_join_all_topics: true`: by default a composite queries only the member topics whose fields are selected, so a query for `count_lines` measures alone would skip `expected_counts` and miss the uncounted pairs.
 
 ```yaml
 # count_coverage.composite_topic
-topics: [ count_grid, count_lines ]
+topics: [ expected_counts, count_lines ]
 always_join_all_topics: true
 
 shared_dimensions:
   warehouse_id:
     mappings:
-      count_grid:
+      expected_counts:
         field: warehouses.warehouse_id
       count_lines:
         field: count_lines.warehouse_id
   run_id:
     mappings:
-      count_grid:
+      expected_counts:
         field: count_runs.run_id
       count_lines:
         field: count_lines.run_id

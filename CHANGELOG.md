@@ -13,7 +13,7 @@ Since 1.11.0 both plugins share one version, held in `versions.json` and stamped
 _Summary: `omni-model-builder` leaves schema dimensions as stored, documents every `join_type`, says where a query view needs `topic:`, covers what a hub change does to each spoke and where new topic and view files land, and adds LOD, filter and composite `@` notes; `omni-content-builder` says which workbook changes lock Restricted Queriers out of a topic._
 
 **Added**
-- **`omni-model-builder` — *Join types*, *Directional joins*, *Cross joins*.** What each `join_type` keeps; a `cross` grid in a composite finds missing combinations.
+- **`omni-model-builder` — *Join types*, *Directional joins*, *Cross joins*.** What each `join_type` keeps; a `cross` join under a composite finds missing combinations.
 - **`omni-model-builder` — *Query views*.** `topic:` is optional in the shared model and required in a workbook model.
 - **`omni-model-builder` — *Before writing a `sql:` view*.** The modeled forms to rule out first.
 - **`omni-model-builder` — *Level of detail*, *YAML filter syntax*, *Parameters*.** What a LOD field compiles to; `not:` keeps NULL rows; `max` on a boolean.

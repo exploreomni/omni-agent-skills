@@ -44,7 +44,7 @@ filters:
 
 A `sql:` view is SQL kept outside the model's fields and relationships. Write one only after ruling out the modeled form for its shape:
 
-- A grid of every member of two lists: a `cross` join ([Cross joins](global-relationships.md#cross-joins)).
+- Every combination of the members of two lists: a `cross` join ([Cross joins](global-relationships.md#cross-joins)).
 - An array in a column: a dimension with `nested_on_field` on the base view. Split a delimited string into an array in the parent dimension's `sql` first.
 - "Is this row in set X" tests, such as UNION arms applied in order of precedence: one shared `query:` view per test, one row per key, each joined `one_to_one` to the base view, and a CASE dimension that applies the precedence.
 - An aggregate over an aggregate: a `query:` view.
