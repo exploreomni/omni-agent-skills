@@ -10,21 +10,19 @@ Since 1.11.0 both plugins share one version, held in `versions.json` and stamped
 
 ### omni-analytics
 
-_Summary: `omni-model-builder` leaves base dimensions as stored, says where new topic and view files land, adds a content check to branch testing, and adds filter and parameter notes._
+_Summary: `omni-model-builder` leaves base dimensions as stored, adds a content check to branch testing, and says where new files land._
 
 **Added**
-- **`omni-model-builder` — *Check the content a branch would break*.** Run the content validator on a branch before shipping a change that removes, renames or redefines something.
-- **`omni-model-builder` — *File names*, *Why the whole file*.** Topics land under their `group_label` folder, a folder renames a new view, and Omni reformats stored files.
-- **`omni-model-builder` — *Writing Topics*, *Cross-View Fields in Views*.** An empty join is `{}`; a pass-through fact join brings broken fields.
-- **`omni-model-builder` — *Extended Views*.** A role view inherits schema, table and fields from `extends:`; write only what differs.
+- **`omni-model-builder` — *Check the content a branch would break*.** Run the content validator on a branch before shipping.
+- **`omni-model-builder` — *File names*, *Why the whole file*.** Where new topic and view files land; Omni reformats stored files.
+- **`omni-model-builder` — *Writing Topics*, *Cross-View Fields in Views*, *Extended Views*.** An empty join is `{}`; a pass-through fact join brings broken fields; a role view needs only what differs.
 - **`omni-model-builder` — *YAML filter syntax*, *Parameters*.** `not:` keeps NULL rows; `max` on a boolean.
-- **`omni-model-builder` evals.** Case 18: 'Unknown' for null states goes in a new dimension.
 
 **Changed**
-- **`omni-model-builder` — *Understanding Schema Layer vs Extension Layer*, *Topic-Scoped View Definitions*.** No `sql:` on a base dimension; a value change goes in a new dimension.
+- **`omni-model-builder` — *Schema Layer vs Extension Layer*.** No `sql:` on a base dimension; a value change goes in a new dimension (eval case 18).
 
 **Fixed**
-- **`omni-model-builder` — *Cross-View Fields in Views*.** A field joined only through a topic's `relationships:` fails with `referenced_view_not_joinable`.
+- **`omni-model-builder` — *Cross-View Fields in Views*.** A field joined only through a topic's `relationships:` fails validation.
 
 ## [1.32.1] - 2026-12-21
 
