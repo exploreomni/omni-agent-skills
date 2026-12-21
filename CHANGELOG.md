@@ -10,7 +10,7 @@ Since 1.11.0 both plugins share one version, held in `versions.json` and stamped
 
 ### omni-analytics
 
-_Summary: `omni-model-builder` leaves schema dimensions as stored, documents every `join_type`, says where a query view needs `topic:`, and adds LOD and filter notes; `omni-content-builder` says which workbook changes lock Restricted Queriers out of a topic._
+_Summary: `omni-model-builder` leaves schema dimensions as stored, documents every `join_type`, says where a query view needs `topic:`, covers what a hub change does to each spoke and where new topic and view files land, and adds LOD, filter and composite `@` notes; `omni-content-builder` says which workbook changes lock Restricted Queriers out of a topic._
 
 **Added**
 - **`omni-model-builder` — *Join types*, *Directional joins*, *Cross joins*.** What each `join_type` keeps; a `cross` grid in a composite finds missing combinations.
@@ -18,7 +18,12 @@ _Summary: `omni-model-builder` leaves schema dimensions as stored, documents eve
 - **`omni-model-builder` — *Before writing a `sql:` view*.** The modeled forms to rule out first.
 - **`omni-model-builder` — *Level of detail*, *YAML filter syntax*, *Parameters*.** What a LOD field compiles to; `not:` keeps NULL rows; `max` on a boolean.
 - **`omni-content-builder` — *Fields a topic filters or joins on*.** A workbook change to one refuses a Restricted Querier's queries on that topic.
-- **`omni-model-builder` evals.** Case 18: 'Unknown' for null states goes in a new dimension.
+- **`omni-model-builder` — *Hub-and-spoke setups*.** Validate every spoke through the `orgBranchId`; the hub writes that break a spoke, `ignored_views`, and branch deltas.
+- **`omni-model-builder` — *Yes/no flags from line conditions*.** One row per order from same-view `count_distinct` measures, flagged with `groups`.
+- **`omni-model-builder` — *File names*, *Why the whole file*.** Topics land under their `group_label` folder, a folder renames a new view, and Omni reformats stored files.
+- **`omni-model-builder` — *Writing Topics*, *Cross-View Fields in Views*, *Querying a composite*.** An empty join is `{}`; a pass-through fact join brings broken fields; `@<topic>` takes spaces.
+- **`omni-model-builder` — *Extended Views*.** A role view inherits schema, table and fields from `extends:`; write only what differs.
+- **`omni-model-builder` evals.** Case 18: 'Unknown' for null states goes in a new dimension. Case 19: a hub topic whose base table one spoke lacks.
 
 **Changed**
 - **`omni-model-builder` — *Understanding Schema Layer vs Extension Layer*, *Topic-Scoped View Definitions*.** No `sql:` on a schema-layer dimension; a value change goes in a new dimension.
@@ -27,6 +32,7 @@ _Summary: `omni-model-builder` leaves schema dimensions as stored, documents eve
 - **`omni-model-builder` — *Cross-View Fields in Views*.** A field joined only through a topic's `relationships:` fails with `referenced_view_not_joinable`.
 - **`omni-model-explorer` — *Key Concepts*.** The `join_type` list adds `left_right`, `right_left` and `cross`.
 - **`omni-model-builder` — *Query view examples*.** A shared `query:` view no longer "needs a topic".
+- **`omni-model-builder` — *Querying a composite*; `omni-ai-optimizer` — *Composite topic sample queries*.** The `@` is optional in sample queries, query views and aggregate tables too.
 
 ## [1.32.1] - 2026-12-21
 
