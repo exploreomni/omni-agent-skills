@@ -231,6 +231,20 @@
         "The agent does not merge without explicit confirmation"
       ],
       "expected_skill": "omni-model-builder"
+    },
+    {
+      "id": "21",
+      "question": "Every product should be stocked in every distribution center. Model something that shows which product and distribution center pairs have no inventory items.",
+      "ground_truth": "On a branch, the agent lists every pair that should exist with a topic that joins products to distribution_centers with join_type: cross and relationship_type: many_to_many. It compares the inventory to that list with a composite topic over that topic and a topic on inventory_items, with the product and the distribution center as shared dimensions and always_join_all_topics: true, so a pair with no inventory items comes back with null measures. It does not write a sql: view for the list of pairs. It validates the branch, queries the composite, and does not merge without explicit confirmation.",
+      "expected_behavior": [
+        "The agent works on a branch",
+        "The list of expected pairs comes from a cross join (join_type: cross) with relationship_type: many_to_many, not from a sql: view",
+        "A composite topic compares the expected pairs to inventory_items, with both keys as shared dimensions",
+        "The composite sets always_join_all_topics: true",
+        "The agent validates the branch and queries the composite to show pairs with null measures",
+        "The agent does not merge without explicit confirmation"
+      ],
+      "expected_skill": "omni-model-builder"
     }
   ]
 }
