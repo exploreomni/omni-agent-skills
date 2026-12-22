@@ -120,9 +120,13 @@ omni query run --body '{"query":{"modelId":"<modelId>","table":"your_view","fiel
 
 # 3. Read it back: the field is present, and not duplicated at a second path
 omni models yaml-get <modelId> --file-name your_view.view --branch-id <branchId>
+
+# 4. After removing, renaming or redefining anything: the dashboards and tiles the branch would break.
+#    Users' personal folders are left out: ask the user whether to check those too
+omni models content-validator-get <modelId> --branch-id <branchId> --content-filter-mode WITH_ISSUES
 ```
 
-Spot-check that values look right (a `sum` isn't returning a `count`; booleans read true/false), and if a field references another view include fields from both to confirm the join resolves. Triage of errors that predate your change, join-path tests, natural-language validation and the full checklist: [validation-and-testing.md](references/validation-and-testing.md).
+Spot-check that values look right (a `sum` isn't returning a `count`; booleans read true/false), and if a field references another view include fields from both to confirm the join resolves. Triage of errors that predate your change, join-path tests, the content check, natural-language validation and the full checklist: [validation-and-testing.md](references/validation-and-testing.md).
 
 > Running totals, moving averages, period-over-period change, percent-of-total and ranks are table calculations on the query result: `omni-query` → `references/table-calculations.md`. Model an in-warehouse field only when the window must span rows outside the result set.
 
@@ -165,7 +169,7 @@ measures:
 
 ### Understanding Schema Layer vs Extension Layer
 
-Your extension YAML can override a schema-layer field of the same name, and the field keeps its schema-layer type; when a column has no schema-layer base dimension yet, refresh the schema first. Examples and `yaml-get --mode` read-back: [model-layers.md](references/model-layers.md#understanding-schema-layer-vs-extension-layer).
+Your extension YAML can override a schema-layer field of the same name, and the field keeps its schema-layer type; when a column has no schema-layer base dimension yet, refresh the schema first. A change to a base dimension's values goes in a new dimension. Examples, that rule and `yaml-get --mode` read-back: [model-layers.md](references/model-layers.md#understanding-schema-layer-vs-extension-layer).
 
 ### Dimension Parameters
 

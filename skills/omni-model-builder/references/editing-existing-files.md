@@ -10,10 +10,15 @@ The rule is in `SKILL.md` Step 1: read the whole file with `--mode combined`, ch
 - Send the whole file. A partial file in `combined` mode marks every field you left out `ignored: true`. In `extension` mode a partial file replaces the layer's copy, so earlier changes in that file are lost, and an inherited field you leave out is kept, not removed.
 - Read it back both ways: `--mode extension` for what the layer stores (only your change), `--mode combined` for what the model resolves to.
 - Primary keys in an extension read: when a layer sets `primary_key: true` on a dimension it inherits, `--mode extension` shows it as a view-level `custom_compound_primary_key_sql: [ "${view.field}" ]`. It is the same key; `--mode combined` shows `primary_key: true`, and that is the read to edit from.
+- Omni reformats a file when it stores it, so make each edit on a fresh read; a find-and-replace against text you sent earlier may not match.
 
 ## File names
 
 `fileName` is the file's exact path (not a regex, unlike on read) — reuse the full-path key verbatim, folder prefix included (e.g. `MARTS/fct_ai_events.view`); a non-matching name doesn't error, it silently creates a duplicate at that path (`success: true`). (Schema base columns live in the schema layer, so they're unaffected.) To inspect a branch's files: [model-layers.md](model-layers.md#inspecting-a-branch).
+
+New files:
+- A topic is stored under its [`group_label`](https://docs.omni.co/modeling/topics/parameters/group-label.md) folder: `Revenue.topic` with `group_label: Finance` becomes `Finance/Revenue.topic`, and later writes use that key.
+- A folder in a new view's `fileName` becomes part of its name: `Roles/sellers.view` is referenced as `roles__sellers`. To keep the name `sellers` and still file it in a folder, write `sellers.view` and set [`folder`](https://docs.omni.co/modeling/views/parameters/folder.md) in the file.
 
 ## Inherited `sql:` query views
 

@@ -147,7 +147,7 @@ dimensions:
 | `count_distinct` | Count of distinct values |
 | `average` | Average of values |
 | `min` | Minimum value |
-| `max` | Maximum value |
+| `max` | Maximum value; on a boolean `sql:`, true when any row is true, where the warehouse's `MAX` accepts a boolean. Snowflake and ClickHouse do; Postgres and Redshift don't. |
 | `median` | Median value |
 | `list` | Concatenated list of values |
 | `percentile` | Percentile (requires `percentile` parameter, e.g., `percentile: 75`) |
