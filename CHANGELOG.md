@@ -6,6 +6,19 @@ Changelog tracking begins with the next release. Historical releases are not bac
 
 Since 1.11.0 both plugins share one version, held in `versions.json` and stamped into the manifests by CI. Entries below 1.11.0 use the older scheme, where the heading number belonged to whichever plugin that release was for — which is why those version numbers do not read in order.
 
+## [1.32.8] - 2026-12-22
+
+### omni-analytics
+
+_Summary: composite topic addresses are written without the `@` in model files and with it in queries, and `omni-model-builder` says what to do with files that already have it._
+
+**Changed**
+- **`omni-model-builder` — *Composite addresses in model files*; `omni-ai-optimizer` — *Composite topic sample queries*; `omni-model-explorer` — *Step 3: Inspect a Topic*.** Model files write composite addresses without the `@`; a calculation keeps it, and files that have it stay valid.
+- **`omni-model-builder` — *Composite topics* (aggregate tables).** A composite's aggregate table maps its fields without the `@`.
+
+**Fixed**
+- **`omni-query` — *Composite topics*; `omni-model-builder` — *Querying a composite*.** A dashboard tile's saved query and a calculation's field reference need the `@`; a tile's query also needs a `table` (`omni-query` eval case 21).
+
 ## [1.32.1] - 2026-12-21
 
 ### omni-analytics
