@@ -67,19 +67,6 @@ Tested on a dbt-defined measure with a model-layer override (`sql` and `label`):
 
 `query:` views: changing dimensions in a child layer stores only the change; changing the `query:` block itself (its `fields`, `base_view` or `topic`) stores the whole block in that layer, which then stops following the parent's query.
 
-## Hub-and-spoke setups
-
-In a hub-and-spoke setup (shared extensions, models that `extends` another), write to the shared model ID you were given. Whether it's the hub, a shared extension, or a model that extends another, that model (through a branch of it) is where the change goes. Don't move a change to the hub or to another extension because it seems to belong there; say so if it does, and still write where you were pointed unless told otherwise.
-
-## Branches of a shared extension
-
-An extension either shares its base shared model's branches or has isolated branches of its own (set when it was created; no read endpoint returns the setting). Find out which before you write:
-- `omni models list --base-model-id <extensionId> --model-kind BRANCH` lists the extension's own branches. If any come back, it has isolated branches: use the extension's ID with one of those branch IDs. (`--include activeBranches` on the extension doesn't list them.)
-- If none come back, list the base shared model's branches the same way (`--base-model-id <sharedModelId>`). With shared branches the extension has no branch of its own: use the extension's ID with the shared model's branch ID, and Omni stores the change for the extension on that branch.
-- `omni models create-branch <extensionId>` also tells you: the new branch's `baseModelId` is the extension (isolated) or the shared model (shared).
-- Read back with the same pair: `omni models yaml-get <extensionId> --branch-id <branchId>`. Reading the shared model with that branch ID doesn't show the extension's changes. A branch ID that doesn't belong to the extension this way fails with a 404 (`Branch does not exist`).
-- `omni models delete-branch <extensionId> <branchName>` 404s on an isolated branch (`Shared model … does not exist`), and deleting the extension leaves the branch listed, so the CLI can't clean one up.
-
 ## Field, view and topic commands
 
 Don't make model edits with `create-field`, `update-field`, `update-view`, `update-topic` or `models update`; use `yaml-create`. Each takes only some properties, and several cases return `success: true` without making the change: a key the command doesn't apply is dropped (for example `aggregateType` on `update-field`, or anything but `name` on `models update`), `update-view` drops `aiContext`, and a rename with `newFieldName` leaves the original field in place.
