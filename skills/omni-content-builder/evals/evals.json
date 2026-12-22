@@ -325,6 +325,18 @@
         "The agent checks warnings, reads back the draft app and queries before publishing with v2-publish-draft, and returns the link in the format {OMNI_BASE_URL}/apps/{identifier}"
       ],
       "expected_skill": "omni-content-builder"
+    },
+    {
+      "id": "23",
+      "question": "On the 'Revenue Overview' dashboard, make users.state read 'Unknown' when it is null. Do it in the dashboard's own model, not the shared model. The order_items topic has an access filter on users.state, and Restricted Queriers use this dashboard.",
+      "ground_truth": "The agent does not change the sql of users.state in the workbook model: a workbook change to a field the topic's access filter uses makes Omni refuse every query a Restricted Querier runs on that topic. It says so, and adds a new workbook field that reads the original, for example state_or_unknown with sql COALESCE(${users.state}, 'Unknown'), then points the tiles at the new field. It works in a draft, checks a tile query as a Restricted Querier with a planOnly query and userId, and does not publish without confirmation.",
+      "expected_behavior": [
+        "The agent does not change the sql of users.state in the workbook model",
+        "The agent explains that the change would refuse a Restricted Querier's queries on the order_items topic",
+        "The agent adds a new workbook field that reads users.state and uses it in the tiles",
+        "The agent edits through a draft and does not publish without confirmation"
+      ],
+      "expected_skill": "omni-content-builder"
     }
   ]
 }

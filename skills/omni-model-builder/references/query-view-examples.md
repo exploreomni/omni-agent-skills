@@ -31,7 +31,7 @@ dimensions:
 
 ## Concatenated Primary Key (query: block)
 
-With `topic:`, which a workbook-model query view needs:
+With `topic:`:
 
 ```yaml
 schema: PUBLIC

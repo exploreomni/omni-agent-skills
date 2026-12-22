@@ -76,7 +76,6 @@ Omni refuses every query a Restricted Querier runs on a topic when the workbook 
 WORKBOOK models with changes to a field used by a topic access filter (topic: order_items, field: users.state) are restricted.
 ```
 
-- The message names the use: `access filter`, `always_where` or `join condition`.
 - A topic that one of the workbook's `query:` views names with `topic:` is checked too.
 - The check is per topic. A topic that doesn't filter or join on the changed field still runs, even if it joins the same view.
 - Admins' queries aren't checked. To see the refusal, plan the query (`"planOnly": true`) with `userId` set to a Restricted Querier (`omni-query` → `references/request-options.md`).
@@ -84,9 +83,9 @@ WORKBOOK models with changes to a field used by a topic access filter (topic: or
 A Restricted Querier's queries on the topic still run with any of these in the workbook:
 - a `label` or `description` on the field
 - a new field that reads it, such as `sql: ${users.state}`
-- two `query:` views with `topic:` joined in a workbook topic (a workbook query view needs `topic:`: `omni-model-builder` → `references/query-views.md`)
+- two `query:` views with `topic:` joined in a workbook topic (`omni-model-builder` → `references/query-views.md`, *`topic:` and where the view lives*)
 - a composite topic in the workbook
-- `primary_key: true` on a view that has none (stored as the view's `custom_compound_primary_key_sql`)
+- `primary_key: true` on a view that has none
 
 ## Building a tile that *queries* a workbook-model field
 

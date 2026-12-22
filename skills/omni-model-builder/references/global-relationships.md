@@ -45,7 +45,6 @@ Omni adds a join only when the query, or the topic's always-where conditions, us
 ```
 
 - The `order_items` topic then joins `order_items RIGHT JOIN products`: every product appears, and an order line with no matching product drops out.
-- A topic based on `products` gets `products LEFT JOIN order_items`, the same rows `always_left` gives.
 - Write `left_right` when the relationship names the complete list as `join_from_view`.
 - In the relationships file, the join type applies to every topic that joins the two views.
 
@@ -74,9 +73,9 @@ joins:
   count_runs: {}
 ```
 
-Compare the counts taken to that list: a composite topic over the two topics, with both keys as shared dimensions ([composite-topics.md](composite-topics.md)). Each member topic is aggregated on its own and the results are joined with a FULL OUTER JOIN on the keys, so a pair with no `count_lines` rows comes back with null measures.
+Compare the counts taken to that list: a composite topic over the two topics, with both keys as shared dimensions ([composite-topics.md](composite-topics.md)). A pair with no `count_lines` rows comes back with null measures.
 
-Set `always_join_all_topics: true`: by default a composite queries only the member topics whose fields are selected, so a query for `count_lines` measures alone would skip `expected_counts` and miss the uncounted pairs.
+Set `always_join_all_topics: true`, or a query for `count_lines` measures alone skips `expected_counts` and misses the uncounted pairs.
 
 ```yaml
 # count_coverage.composite_topic
