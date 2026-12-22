@@ -48,7 +48,7 @@ When one change spans the hub and its spokes, stage it on an org-wide branch: a 
 1. Pick a name no model already uses: `omni models list --include activeBranches`. A branch with the same name on another model, in any letter case, joins the same org-wide branch.
 2. Create the branch on the hub and on each spoke you change: `omni models create-branch <modelId> --name <name>`. Every response carries the same `model.orgBranchId`; keep it, and keep each response's `model.id` as that model's branch id.
 3. Write each model's files with `branchId` set to that model's branch id, as in [Step 1](../SKILL.md#step-1-write-yaml-to-a-branch). A write with the `orgBranchId` also works once the model has its branch, and returns 404 before.
-4. Put a field the spokes share on the hub's branch only. Spokes read it through the org-wide branch; a copy in a spoke's own file merges into that spoke as a second definition.
+4. Put a field the spokes share on the hub's branch only; spokes read it through the org-wide branch. A copy in a spoke's own file stays there when the spoke merges before the hub, and the spoke then ignores later hub changes to that field.
 
 To remove the last join a spoke's topic layer adds, send `joins: {}`. A combined write with no `joins:` key stores `ignored_props: joins: true`, and the topic loses the hub's joins too.
 
@@ -66,7 +66,7 @@ Then check each spoke's dashboards with the content validator: `omni models cont
 - The validator returns 404 for the `orgBranchId`.
 - When a spoke's change overrides or reads a field the hub changes on the same branch, the two runs can report a tile that works and miss one that fails. Plan each saved query on the org-wide branch instead: `omni documents get-queries <identifier>`, then the `planOnly` query above.
 
-A spoke reads the hub at main, with no error, when the caller's role on the hub is below Querier. Run these checks as a user with Querier or higher on the hub.
+Run these checks as a user with Querier or higher on the hub. With a lower role, a spoke that has its own branch reads the hub at main with no error, and a spoke with no branch returns 404 (`Branch model … does not exist`).
 
 `omni branches get <orgBranchId>` shows which models have changes and whether each may merge; `--schema` lists the fields. With an organization API key, its `--user-id` is `user.membershipId` from `omni whoami whoami`; `user.id` returns 404.
 
