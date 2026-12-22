@@ -80,10 +80,10 @@ Run the [content validator](https://docs.omni.co/api/content-validator.md) on th
 omni models content-validator-get <modelId> --branch-id <branchId> --content-filter-mode WITH_ISSUES --include-personal-folders true
 ```
 
-- `content` lists each document with a broken query and that query's `issues`, such as `No such field "users.total_age"`. An empty `content` means none were found.
+- An empty `content` means no issues were found. Issue kinds and the response shape: `omni models content-validator-get --schema`.
 - Documents in personal folders are checked only with `--include-personal-folders true`.
-- On a large model the validator may check references only; `--force-full-validation true` plans every query.
-- A branch run can leave out unpublished drafts. Check one by planning its queries with `branchId` (`omni-query`).
+- Before calling a model clean, see the references-only case in [schema-refresh.md](schema-refresh.md).
+- A branch run leaves out unpublished drafts. Check one by planning its queries with `branchId` (`omni-query`).
 - Run it again without `--branch-id` to see the issues main already has.
 
 ## Verify the field appears in the model

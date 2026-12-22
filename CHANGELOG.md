@@ -15,14 +15,12 @@ _Summary: `omni-model-builder` leaves base dimensions as stored, adds a content 
 **Added**
 - **`omni-model-builder` — *Check the content a branch would break*.** Run the content validator on a branch before shipping.
 - **`omni-model-builder` — *File names*, *Why the whole file*.** Where new topic and view files land; Omni reformats stored files.
-- **`omni-model-builder` — *Writing Topics*, *Cross-View Fields in Views*, *Extended Views*.** An empty join is `{}`; a pass-through fact join brings broken fields; a role view needs only what differs.
-- **`omni-model-builder` — *YAML filter syntax*, *Parameters*.** `not:` keeps NULL rows; `max` on a boolean.
+- **`omni-model-builder` — *Writing Topics*, *Cross-View Fields in Views*, *Extended Views*.** An empty join is `{}`; a pass-through fact join brings broken fields; a field joined only through a topic's `relationships:` fails validation; a role view needs only what differs.
+- **`omni-model-builder` — *Negation*, *Aggregate Types*.** `not:` keeps NULL rows; `max` on a boolean.
 
 **Changed**
 - **`omni-model-builder` — *Changing the values of a base dimension*.** No `sql:` on a base dimension; a value change goes in a new dimension (eval case 18).
-
-**Fixed**
-- **`omni-model-builder` — *Cross-View Fields in Views*.** A field joined only through a topic's `relationships:` fails validation.
+- **`omni-model-builder` — *Schema Refresh*; `omni-model-explorer` — *Field Impact Analysis*.** The content validator command includes personal folders.
 
 ## [1.32.1] - 2026-12-21
 

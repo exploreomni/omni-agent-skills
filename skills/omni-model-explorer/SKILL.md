@@ -214,7 +214,7 @@ Verify the field definition precisely, not with a whole-file substring search. F
 3. **Run the content validator** against the verified branch:
 
 ```bash
-omni models content-validator-get <modelId> --branch-id <branchId> --content-filter-mode WITH_ISSUES
+omni models content-validator-get <modelId> --branch-id <branchId> --content-filter-mode WITH_ISSUES --include-personal-folders true
 ```
 
 This returns the dashboards and tiles with broken references to the removed field. Without `WITH_ISSUES` it returns every document that has a query.
