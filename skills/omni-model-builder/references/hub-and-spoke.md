@@ -50,8 +50,8 @@ When one change spans the hub and its spokes, stage it on an org-wide branch: a 
 3. Write each model's files with `branchId` set to that model's branch id, as in [Step 1](../SKILL.md#step-1-write-yaml-to-a-branch). A write with the `orgBranchId` also works once the model has its branch, and returns 404 before.
 4. Put a field the spokes share on the hub's branch only. Spokes read it through the org-wide branch; a copy in a spoke's own file merges into that spoke as a second definition.
 
-- On a spoke's branch, `--mode extension` shows only the branch's change over the spoke's main layer: a topic as `added_joins` and `removed_joins`, an unchanged `relationships` file as `[]`.
-- To change a topic layer the spoke already has, start from the main layer's read (the same read without `--branch-id`), make the change, and write the whole layer on the branch with `"mode": "extension"`. The branch then stores every join you sent, and they read back under `added_joins`.
+- On a spoke's branch, `--mode extension` shows only the branch's change over the spoke's main layer: a topic as `added_joins` and `removed_joins`, an unchanged `relationships` file as `[]`. Edit from the `--mode combined` read, as in Step 1.
+- To remove the last join a spoke's topic layer adds, send `joins: {}`. A combined write with no `joins:` key stores `ignored_props: joins: true`, and the topic loses the hub's joins too.
 
 ## Check every spoke
 
@@ -65,11 +65,11 @@ Then check each spoke's dashboards with the content validator: `omni models cont
 
 - Each run reports one model's changes. Pass the hub's branch id for the hub's changes and the spoke's own branch id for the spoke's.
 - The validator returns 404 for the `orgBranchId`.
-- When a spoke's change overrides or reads a field the hub changes on the same branch, the two runs can report a tile that works and miss one that fails. Plan each saved query on the org-wide branch instead: `omni documents get-queries <identifier>`, then `omni query run` with `"planOnly": true` and `"branchId": "<orgBranchId>"`.
+- When a spoke's change overrides or reads a field the hub changes on the same branch, the two runs can report a tile that works and miss one that fails. Plan each saved query on the org-wide branch instead: `omni documents get-queries <identifier>`, then the `planOnly` query above.
 
 A spoke reads the hub at main, with no error, when the caller's role on the hub is below Querier or the org-wide branch spans more than 64 models. Run these checks as a user with Querier or higher on the hub.
 
-`omni branches get <orgBranchId>` lists each model with changes (`parts`), with its `drafts`, whether the user may merge it (`allowed`) and why not (`reason`). With an organization API key, add `--user-id` set to `user.membershipId` from `omni whoami whoami`.
+`omni branches get <orgBranchId>` shows which models have changes and whether each may merge; `--schema` lists the fields. With an organization API key, its `--user-id` is `user.membershipId` from `omni whoami whoami`; `user.id` returns 404.
 
 ## Merge the hub first
 
