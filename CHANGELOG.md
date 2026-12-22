@@ -13,9 +13,9 @@ Since 1.11.0 both plugins share one version, held in `versions.json` and stamped
 _Summary: `omni-model-builder` leaves base dimensions as stored, adds a content check to branch testing, and says where new files land._
 
 **Added**
-- **`omni-model-builder` — *Check the content a branch would break*.** Run the content validator on a branch before shipping, and ask before checking users' personal folders.
-- **`omni-model-builder` — *File names*, *Why the whole file*.** Where new topic and view files land; Omni reformats stored files.
-- **`omni-model-builder` — *Writing Topics*, *Cross-View Fields in Views*, *Extended Views*.** An empty join is `{}`; a pass-through fact join brings broken fields; a field joined only through a topic's `relationships:` fails validation; a role view needs only what differs.
+- **`omni-model-builder` — *Check the content a branch would break*.** Run the content validator on a branch before shipping, and ask before checking users' personal folders (eval case 19).
+- **`omni-model-builder` — *File names*, *Why the whole file, in combined mode*.** Where new topic and view files land; Omni reformats stored files.
+- **`omni-model-builder` — *Writing Topics*, *Cross-View Fields in Views*, *Extended Views: Joining the Same Table Multiple Ways*.** An empty join is `{}`; a pass-through fact join brings broken fields; a field joined only through a topic's `relationships:` fails validation; a role view needs only what differs.
 - **`omni-model-builder` — *Negation*, *Aggregate Types*.** `not:` keeps NULL rows; `max` on a boolean.
 
 **Changed**
