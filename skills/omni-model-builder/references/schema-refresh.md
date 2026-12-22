@@ -27,7 +27,7 @@ Deleted or renamed columns: If the user says a database column was deleted or re
 omni models create-branch <modelId> --name "schema-refresh-impact-check"
 omni models refresh <modelId> --branch-id <branchId>
 omni models validate <modelId> --branch-id <branchId>
-omni models content-validator-get <modelId> --branch-id <branchId> --content-filter-mode WITH_ISSUES --include-personal-folders true
+omni models content-validator-get <modelId> --branch-id <branchId> --content-filter-mode WITH_ISSUES
 ```
 
 Some connections do not support branch-based schema refresh. If `omni models refresh <modelId> --branch-id <branchId>` returns that `branch_id is not allowed`, run `omni models refresh <modelId>` without a branch ID, then continue with branch-scoped validation and content validation where the CLI supports it. State that schema refresh was shared because the connection does not support branch refresh.

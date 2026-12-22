@@ -121,8 +121,9 @@ omni query run --body '{"query":{"modelId":"<modelId>","table":"your_view","fiel
 # 3. Read it back: the field is present, and not duplicated at a second path
 omni models yaml-get <modelId> --file-name your_view.view --branch-id <branchId>
 
-# 4. After removing, renaming or redefining anything: the dashboards and tiles the branch would break
-omni models content-validator-get <modelId> --branch-id <branchId> --content-filter-mode WITH_ISSUES --include-personal-folders true
+# 4. After removing, renaming or redefining anything: the dashboards and tiles the branch would break.
+#    Users' personal folders are left out: ask the user whether to check those too
+omni models content-validator-get <modelId> --branch-id <branchId> --content-filter-mode WITH_ISSUES
 ```
 
 Spot-check that values look right (a `sum` isn't returning a `count`; booleans read true/false), and if a field references another view include fields from both to confirm the join resolves. Triage of errors that predate your change, join-path tests, the content check, natural-language validation and the full checklist: [validation-and-testing.md](references/validation-and-testing.md).
