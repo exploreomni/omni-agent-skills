@@ -14,7 +14,7 @@ _Summary: `omni-model-builder` documents every `join_type`, says where a query v
 
 **Added**
 - **`omni-model-builder` — *Join types*, *Directional joins*, *Cross joins*.** What each `join_type` keeps; a `cross` join under a composite finds missing combinations.
-- **`omni-model-builder` — *Query views*.** `topic:` is optional in the shared model and required in a workbook model.
+- **`omni-model-builder` — *`topic:` and where the view lives*.** `topic:` is optional in the shared model and required in a workbook model.
 - **`omni-model-builder` — *Before writing a `sql:` view*.** The modeled forms to rule out first.
 - **`omni-model-builder` — *Yes/no flags from line conditions*.** One row per order from same-view `count_distinct` measures, flagged with `groups`.
 - **`omni-content-builder` — *Fields a topic filters or joins on*.** A workbook change to one refuses a Restricted Querier's queries on that topic.

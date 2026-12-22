@@ -37,8 +37,10 @@ filters:
 
 ## `topic:` and where the view lives
 
-- Shared model: `topic:` is optional. Without it, the inner query starts from `base_view` and joins other views through the model's relationships. With it, the query also takes that topic's joins and always-on conditions, such as its `always_where_sql`; set it when the query needs them. Restricted queriers can query a topic built on either form.
-- Workbook model: set `topic:` to a shared topic or composite topic. Once a workbook topic or relationship uses a workbook `query:` view without `topic:`, or any workbook `sql:` view, restricted queriers can't run any query on that workbook model, shared topics included ("WORKBOOK models with changes to Topics are restricted", or "... join Relationships ..."). A workbook change to the `sql` of a field that topic filters or joins on stops their queries on that topic (`omni-content-builder` → `references/workbook-model.md`, *Fields a topic filters or joins on*).
+- Shared model: `topic:` is optional. Without it, the inner query starts from `base_view` and joins other views through the model's relationships. With it, the inner query also takes that topic's joins, always-where conditions and `required: true` default filters; set it when the query needs them. Restricted queriers can query a topic built on either form.
+- Workbook model: set `topic:` to a shared topic or composite topic.
+  - Once a workbook topic or relationship uses a workbook `query:` view without `topic:`, or any workbook `sql:` view, restricted queriers can't run any query on that workbook model, shared topics included ("WORKBOOK models with changes to Topics are restricted", or "... join Relationships ...").
+  - A workbook change to the `sql` of a field that topic filters or joins on: `omni-content-builder` → `references/workbook-model.md`, *Fields a topic filters or joins on*.
 
 ## Before writing a `sql:` view
 
@@ -70,7 +72,7 @@ To flag each order by whether any of its lines meets a condition, build a `query
   - For a `<>` condition, use a `CASE` in `sql:` instead (`CASE WHEN ${status} <> 'Complete' THEN ${id} END`): `<>` leaves out NULL rows, and a `not:` filter keeps them.
   - Keep each condition on the measure's own view: one on another view's field breaks or warns in every topic that doesn't join that view ([Cross-View Fields in Views](topic-scoped-definitions.md#cross-view-fields-in-views)).
 - In the query view, map the order key and each measure in `fields:`, make the key the primary key, and give each flag a dimension with `groups`.
-- In the shared model, leave out `topic:` unless the flags should follow that topic's conditions: with `topic:`, its always-where conditions and `required: true` default filters apply to the inner query; with only `base_view`, none do.
+- In the shared model, leave out `topic:` unless the flags should follow that topic's conditions ([`topic:` and where the view lives](#topic-and-where-the-view-lives)).
 - Join the query view many to one on the order key.
 
 ```yaml

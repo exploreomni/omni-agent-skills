@@ -229,7 +229,9 @@ A topic's `views:` block can set `display_order`, override labels, and add topic
 
 ## Query Views
 
-A query view needs a primary key (`primary_key: true` on one dimension) or joins to it fan out; confirm which field is unique before writing unless the query makes it clear, and ask the user when they are unsure. A workbook-model query view uses `query:` with `topic:` set; once a workbook topic or relationship uses a `sql:` view or a query view without `topic:`, restricted queriers can't query that workbook model. Before any `sql:` view, check [Before writing a `sql:` view](references/query-views.md#before-writing-a-sql-view). Rules, including the `FROM` alias a `sql:` block with `${view.field}` references needs: [query-views.md](references/query-views.md) · examples: [query-view-examples.md](references/query-view-examples.md).
+A query view needs a primary key (`primary_key: true` on one dimension) or joins to it fan out; confirm which field is unique before writing unless the query makes it clear, and ask the user when they are unsure. Rules, including the `FROM` alias a `sql:` block with `${view.field}` references needs: [query-views.md](references/query-views.md) · examples: [query-view-examples.md](references/query-view-examples.md).
+
+A workbook-model query view sets `topic:` ([`topic:` and where the view lives](references/query-views.md#topic-and-where-the-view-lives)). Before any `sql:` view, check [Before writing a `sql:` view](references/query-views.md#before-writing-a-sql-view).
 
 ## Common Validation Errors
 
