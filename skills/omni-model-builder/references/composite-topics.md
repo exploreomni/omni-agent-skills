@@ -141,7 +141,7 @@ The request names the composite in `join_paths_from_topic_name` and carries no `
 | `@<topic>.<view>.<field>` | A measure of one member topic, or a filter on one member topic. |
 | `@_shared_measures_.<name>` | A shared measure. |
 
-Write the `@` in a query. `omni query run` also resolves an address without it. A dashboard tile's saved query and a calculation's field reference need it: without it the tile renders blank and the calculation fails. `get-topic` uses the `@` form.
+Write the `@` in a query; where it is required: `omni-query` → `references/query-parameters.md`, *Composite topics*. `get-topic` uses the `@` form.
 
 ```json
 {
