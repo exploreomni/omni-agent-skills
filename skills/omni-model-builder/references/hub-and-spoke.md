@@ -50,8 +50,7 @@ When one change spans the hub and its spokes, stage it on an org-wide branch: a 
 3. Write each model's files with `branchId` set to that model's branch id, as in [Step 1](../SKILL.md#step-1-write-yaml-to-a-branch). A write with the `orgBranchId` also works once the model has its branch, and returns 404 before.
 4. Put a field the spokes share on the hub's branch only. Spokes read it through the org-wide branch; a copy in a spoke's own file merges into that spoke as a second definition.
 
-- On a spoke's branch, `--mode extension` shows only the branch's change over the spoke's main layer: a topic as `added_joins` and `removed_joins`, an unchanged `relationships` file as `[]`. Edit from the `--mode combined` read, as in Step 1.
-- To remove the last join a spoke's topic layer adds, send `joins: {}`. A combined write with no `joins:` key stores `ignored_props: joins: true`, and the topic loses the hub's joins too.
+To remove the last join a spoke's topic layer adds, send `joins: {}`. A combined write with no `joins:` key stores `ignored_props: joins: true`, and the topic loses the hub's joins too.
 
 ## Check every spoke
 
@@ -61,13 +60,13 @@ Pass the `orgBranchId` as the branch id on a spoke, and Omni reads that spoke at
 - `omni models yaml-get <spokeId> --mode combined --fully-resolved true --branch-id <orgBranchId>`, against the same read at main, compared as parsed YAML because key order differs between reads: only your changes.
 - `omni query run` with `"branchId": "<orgBranchId>"` at the top level of the body. Add `"planOnly": true` to check a query without running it: the job's `status` is `PLANNED` or `FAILED`, and a failed plan carries the error with no error exit code.
 
-Then check each spoke's dashboards with the content validator: `omni models content-validator-get <spokeId> --branch-id <branchId> --content-filter-mode WITH_ISSUES --include-personal-folders true`.
+Then check each spoke's dashboards with the content validator: `omni models content-validator-get <spokeId> --branch-id <branchId> --content-filter-mode WITH_ISSUES`. The run leaves out users' personal folders: ask the user whether to check those too.
 
 - Each run reports one model's changes. Pass the hub's branch id for the hub's changes and the spoke's own branch id for the spoke's.
 - The validator returns 404 for the `orgBranchId`.
 - When a spoke's change overrides or reads a field the hub changes on the same branch, the two runs can report a tile that works and miss one that fails. Plan each saved query on the org-wide branch instead: `omni documents get-queries <identifier>`, then the `planOnly` query above.
 
-A spoke reads the hub at main, with no error, when the caller's role on the hub is below Querier or the org-wide branch spans more than 64 models. Run these checks as a user with Querier or higher on the hub.
+A spoke reads the hub at main, with no error, when the caller's role on the hub is below Querier. Run these checks as a user with Querier or higher on the hub.
 
 `omni branches get <orgBranchId>` shows which models have changes and whether each may merge; `--schema` lists the fields. With an organization API key, its `--user-id` is `user.membershipId` from `omni whoami whoami`; `user.id` returns 404.
 
@@ -75,10 +74,9 @@ A spoke reads the hub at main, with no error, when the caller's role on the hub 
 
 Merge only when the user asks ([Known Issues & Safe Defaults](../SKILL.md#known-issues--safe-defaults)). Each model's branch merges on its own, and Omni neither orders the merges nor checks that every model merged.
 
-1. Merge the hub's branch ([shipping-a-branch.md](shipping-a-branch.md)). A git-connected hub merges through its pull request: its part's `reason` is `pull_request_required` until one is open, then `pr_not_merged`. Otherwise run `omni models merge-branch <hubId> <name> --body '{"delete_branch": true}'`.
+1. Merge the hub's branch ([shipping-a-branch.md](shipping-a-branch.md)). A git-connected hub merges through its pull request. Otherwise run `omni models merge-branch <hubId> <name> --body '{"delete_branch": true}'`.
 2. Merge each spoke's branch the same way, with `"delete_branch": true`.
 3. After each merge, validate each spoke at main and run its queries again.
-4. When no model's branch is left, `omni branches get <orgBranchId>` returns 404.
 
 A spoke merged before the hub reads the hub at main. A `materialized_query` mapping a hub field from the branch is then ignored, with a validation warning, so its queries read the base table; and the spoke's merge publishes its branch drafts, whose tiles fail on that field until the hub merges.
 

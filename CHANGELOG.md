@@ -16,7 +16,7 @@ _Summary: `omni-model-builder` gets one reference for hub-and-spoke models and s
 - **`omni-model-builder` — `hub-and-spoke.md`, *Which setup am I in*.** Tell a spoke, a hub, a shared extension and a single shared model apart from the `model` file and `omni models list`.
 - **`omni-model-builder` — *What a hub change does to a spoke*.** The hub writes that break a spoke whose database lacks a table, and `ignored_views`.
 - **`omni-model-builder` — *Stage one org-wide branch*, *Check every spoke*, *Merge the hub first*.** One branch name across the models, checks through the `orgBranchId`, the content validator per model, and merge order.
-- **`omni-model-builder` evals.** Case 19: a hub topic whose base table one spoke lacks.
+- **`omni-model-builder` evals.** Case 20: a hub topic whose base table one spoke lacks.
 
 **Changed**
 - **`omni-model-builder` — *Branches of a shared extension*.** Moved here from `editing-existing-files.md`; `usesIsolatedBranches` in `omni models list` says whether an extension has its own branches.
