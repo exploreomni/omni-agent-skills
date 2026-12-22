@@ -178,8 +178,7 @@ In a model file, write the same addresses without the `@`:
 | An aggregate table's `materialized_query.fields` | `"sales_all.order_items.total_sale_price": ALL_TOTAL` |
 | A shared measure's `sql` | `${returns.order_items.count}` |
 
-- Omni resolves each address to its `@` form: `get-topic` lists a sample query's fields with the `@`, and `yaml-get` returns the file as written.
-- A calculation in a sample query keeps the `@` in its `sql`: `OMNI_PERCENT_OF_TOTAL(${@sales.order_items.count})`.
+- A calculation in a sample query keeps the `@` inside its `sql` (`omni-ai-optimizer` → `references/sample-queries.md`).
 - Write a member topic's name as it is, spaces included (`Order Lines.order_items.count`).
 - A sample query also resolves a bare shared dimension name (`reporting_date[month]`) and a `view.field` that one member topic alone has. Write the full address in new files.
 - A query view on a composite sets `base_view: ""` and declares every column under `dimensions:`.
@@ -189,8 +188,7 @@ In a model file, write the same addresses without the `@`:
 Both spellings are valid, and one file can mix them.
 
 - When editing something else in the file, leave its addresses as they are.
-- To remove the `@`, delete it from the start of each address in the four places above and keep it inside every calculation's `sql`. `get-topic` then lists the same `@` fields as before, and a query view returns the same rows.
-- An address that starts with `@` needs quotes in YAML; the quotes can stay once the `@` is gone.
+- To remove the `@`, delete it from the start of each address in the four places above and keep it inside every calculation's `sql`.
 
 ## Aggregate tables and composites
 

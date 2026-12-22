@@ -239,6 +239,17 @@
         "The agent reports rows from the run and does not create a draft, patch, or publish the dashboard"
       ],
       "expected_skill": "omni-query"
+    },
+    {
+      "id": "21",
+      "question": "The sales_vs_returns composite topic has member topics sales and returns and a shared dimension reporting_date. Show the monthly sale price total from sales next to the return count from returns.",
+      "ground_truth": "The agent runs omni query run with join_paths_from_topic_name set to sales_vs_returns and no table. It writes each field as an @ address: @_shared_dimensions_.reporting_date[month], @sales.order_items.total_sale_price and @returns.order_items.count. It sets resultType at the top level of the body to read the rows and checks the response before presenting them.",
+      "expected_behavior": [
+        "The query names the composite in join_paths_from_topic_name and sends no table",
+        "Each field is an @ address: the shared dimension under @_shared_dimensions_ with a month timeframe, and each measure under its member topic",
+        "The agent reads the rows with a top-level resultType and checks the response before presenting them"
+      ],
+      "expected_skill": "omni-query"
     }
   ]
 }
